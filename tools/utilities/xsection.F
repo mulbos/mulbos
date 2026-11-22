@@ -633,7 +633,7 @@ c	prob(icomp)=dabs(SIGMA/ESTIM)
 	print*,'-------------------------------------------------------'
 	write(*,14)'Energ, Xsect[pb], error : ',ecm,result(icomp),
      >	 error(icomp)
-14      format (A, E9.3, '  ', E14.8, '  ', E14.8)     
+14      format (A, E10.3, '  ', E15.8, '  ', E15.8)     
         print*,"Cross_section_unit: pb"
         print*,"Cross_section_value:", result(icomp)
         print*,"Cross_section_error:", error(icomp)

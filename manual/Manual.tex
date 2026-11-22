@@ -401,7 +401,7 @@ Kinematic cuts and histogram filling are done via this subroutine as well.
 %%%
 \section{Checks}
 Extensive checks for all components have been done by consistency checks (e.g. UV and IR finiteness) 
-as well as comparing with external programs (\vbfnlo, \sherpa \cite{Hoppe:2023uux}, \mocanlo \cite{Denner:2026phn}). 
+as well as comparing with external programs (\vbfnlo, \sherpa\ \cite{Hoppe:2023uux}, \mocanlo\ \cite{Denner:2026phn}). 
 %------------------------------------------------------------------------
 %================= Section ==============================================
 %------------------------------------------------------------------------
@@ -514,9 +514,9 @@ This can be done by setting {\tt VETO\_CASE = 2} in {\tt cuts.dat.in}.
 Choosing {\tt VETO\_CASE = 1} will apply the jet veto on all types of jets. 
 The default value is {\tt VETO\_CASE = 0} where no jet veto is used.
 
-A practical note. As jet veto has effects only on contributions with a quark or a gluon in the final state, one only needs 
-to re-run these contributions when jet-veto parameters are changes. The remaining contributions are unaffected. 
-A jet is vetoed when it satisfies two conditions: (i) $|\eta_j| < \eta_\text{max}$ and (ii) $p_{T,j} > p_{T,\text{veto}}$. 
+As jet veto has effects only on contributions with a quark or a gluon in the final state, one only needs 
+to re-run these contributions when jet-veto parameters are changed. The remaining contributions are unaffected. 
+A jet is vetoed when it satisfies two conditions: $|\eta_j| < \eta_\text{max}$ and $p_{T,j} > p_{T,\text{veto}}$. 
 The parameter $\eta_\text{max}$ is {\tt VETO\_PY\_J\_MAX}, while $p_{T,\text{veto}}$ is {\tt VETO\_PT\_J\_MIN} in {\tt cuts.dat.in}.
 A jet with $|\eta_j| > \eta_\text{max}$ is considered as being lost in the beam pipes, hence cannot be vetoed.  
 %%%

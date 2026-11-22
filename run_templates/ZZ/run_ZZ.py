@@ -171,9 +171,6 @@ def submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scal
     i_proc = IDp
     i_comp = IDc
 
-    if (IDc==0): # full off-shell
-        IDh = 444
-
     polar=str(IDh) # polarization
 
     j_proc_text=str(IDp)
