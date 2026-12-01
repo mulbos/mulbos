@@ -61,8 +61,9 @@ C
 *    .         /1X,'Entries     =',I10,
 *    .         /1X,'No. of bins =',I10,'  Width =',G13.4)
  
-*ninh             WRITE( TITLE, 9500) (BUFF(I), I=IP3+1,IP3+16)
+             WRITE( TITLE, 9500) (BUFF(I), I=IP3+1,IP3+16)
  9500        FORMAT(16A4)
+             write(1,'(A)') '# '//TITLE(1:LEN_TRIM(TITLE))
 
 *ninh             CALL HBOOK1( ID, TITLE, NXBIN, XMIN, XMAX, 0.0 )
  
@@ -109,7 +110,8 @@ c            print*,'XX,VLS :',XX,VLS
  
             IP3   = MAPD(4,ISCAT)
  
-*ninh            WRITE( TITLE, 9500) (BUFF(I), I=IP3+2,IP3+17)
+            WRITE( TITLE, 9500) (BUFF(I), I=IP3+2,IP3+17)
+            write(2,'(A)') '# '//TITLE(1:LEN_TRIM(TITLE))
 
             ID    = MAPD(1,ISCAT)
             ID    = ID + IOFSET + 10000

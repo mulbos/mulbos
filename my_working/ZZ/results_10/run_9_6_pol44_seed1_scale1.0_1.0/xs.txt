@@ -1,0 +1,229 @@
+ input_file:./input.dat
+ Read_Input done
+ set_run_params done
+LHAPDF 6.5.6 loading /home/cuonglevan/LHAPDF/share/LHAPDF/NNPDF31_nnlo_as_0118_luxqed/NNPDF31_nnlo_as_0118_luxqed_0000.dat
+NNPDF31_nnlo_as_0118_luxqed PDF set, member #0, version 2; LHAPDF ID = 325100
+ Directory created successfully, dir =./dist/
+ input_file:./cuts.dat
+ jet veto_case:           0
+ jet veto is off
+ Warning: cannot read value for key = MINV_4L_1234_MIN. Using default value : 
+  0.000000000000000E+000
+ Warning: cannot read value for key = MINV_4L_1234_MAX. Using default value : 
+   130000000000.000     
+ Read_Cuts done
+ ============================
+ Reference information:
+ ----------------------------
+ This_program: MulBos, Duc Ninh Le, et al, to be published
+ ----------------------------
+ Reference for external modules:
+ Monte_Carlo_Integrator: BASES, Comput.Phys.Commun. 88 (1995) 309
+ Phase_space_helper: VBFNLO, Eur.Phys.J.C 84 (2024) 1003
+ Amplitude_generator_1: FeynArts, Comput.Phys.Commun. 140 (2001) 418
+ Amplitude_generator_2: FormCalc, Comput.Phys.Commun. 118 (1999) 153
+ ============================
+ Process information:
+ ----------------------------
+ Process_ID:           9
+ Contribution_ID:           6
+Process:   -1     21     -1    -11     11    -13     13
+ Number_of_legs:           7
+ Number_of_leptons:           4
+ Number_of_charged_leptons:           4
+ Number_of_jet_candidates:           1
+ Number_of_bottom_jet_candidates:           0
+ Number_of_quark_jet_candidates:           1
+ Number_of_gluon_jet_candidates:           0
+ Number_of_final_state_photons:           0
+ Energy_Unit: GeV
+ Collision_Energy:   13000.0000000000     
+ ============================
+ Reference frame information:
+ Reference frame: V...V cms frame
+ Polarization_ID:          44
+ OS_mapping_ID:           1
+ ============================
+ SM coupling parameters:
+ ----------------------------
+ 1/Alfa:   132.291562207780     
+ Alfa:  7.559061086824087E-003
+ Alfas(scaleR):  0.118008831288047     
+ Alfas(MZ):  0.118008831288047     
+ GF:  1.166380000000000E-005
+ SW2: (0.222992993616353,0.000000000000000E+000)
+ ----------------------------
+ Gauge-boson masses and widths:
+ MW:   80.3499709226283     
+ MZ:   91.1534806191827     
+ GamW:   2.08429885879891     
+ GamZ:   2.49426637877282     
+ ----------------------------
+ Fermion masses and widths:
+ ME:  0.000000000000000E+000
+ MM:  0.000000000000000E+000
+ ML:  0.000000000000000E+000
+ MU:  0.000000000000000E+000
+ MC:  0.000000000000000E+000
+ MT:   172.690000000000     
+ MD:  0.000000000000000E+000
+ MS:  0.000000000000000E+000
+ MB:  0.000000000000000E+000
+ GamTq:  0.000000000000000E+000
+ ----------------------------
+ Higgs mass and width:
+ MH:   125.250000000000     
+ GamH:  0.000000000000000E+000
+ ============================
+ Use mass regularization for IR
+ ============================
+ Scale info:
+ Factorization scale is fixed
+ Renormalization scale is fixed
+ scale_muf_case:           1
+ scale_mur_case:           1
+ scale_facF:   1.00000000000000     
+ scale_facR:   1.00000000000000     
+ factorization_scale:   91.1534806191827     
+ renormalization_scale:   91.1534806191827     
+ ============================
+ PDF info:
+ PDF_set:NNPDF31_nnlo_as_0118_luxqed.LHgrid
+ PDF_member:           0
+ use MSbar scheme for PDF counter term (NLO QCD)
+ b-induced process NOT included in this contribution
+ Monte_Carlo_random_seed:           1
+ ============================
+
+                                                       Date: 26/11/22  12:19
+        **********************************************************
+        *                                                        *
+        *     BBBBBBB     AAAA     SSSSSS   EEEEEE   SSSSSS      *
+        *     BB    BB   AA  AA   SS    SS  EE      SS    SS     *
+        *     BB    BB  AA    AA  SS        EE      SS           *
+        *     BBBBBBB   AAAAAAAA   SSSSSS   EEEEEE   SSSSSS      *
+        *     BB    BB  AA    AA        SS  EE            SS     *
+        *     BB    BB  AA    AA  SS    SS  EE      SS    SS     *
+        *     BBBB BB   AA    AA   SSSSSS   EEEEEE   SSSSSS      *
+        *                                                        *
+        *                   BASES Version 5.1                    *
+        *           coded by S.Kawabata KEK, March 1994          *
+        **********************************************************
+
+
+     <<   Parameters for BASES    >>
+
+      (1) Dimensions of integration etc.
+          # of dimensions :    Ndim    =       12   ( 50 at max.)
+          # of Wilds      :    Nwild   =       12   ( 15 at max.)
+          # of sample points : Ncall   =     1024(real)     1024(given)
+          # of subregions    : Ng      =       50 / variable
+          # of regions       : Nregion =        1 / variable
+          # of Hypercubes    : Ncube   =        1
+
+      (2) About the integration variables
+          ------+---------------+---------------+-------+-------
+              i       XL(i)           XU(i)       IG(i)   Wild
+          ------+---------------+---------------+-------+-------
+              1    0.000000E+00    1.000000E+00     1      yes
+              2    0.000000E+00    1.000000E+00     1      yes
+              3    0.000000E+00    1.000000E+00     1      yes
+              4    0.000000E+00    1.000000E+00     1      yes
+              5    0.000000E+00    1.000000E+00     1      yes
+              6    0.000000E+00    1.000000E+00     1      yes
+              7    0.000000E+00    1.000000E+00     1      yes
+              8    0.000000E+00    1.000000E+00     1      yes
+              9    0.000000E+00    1.000000E+00     1      yes
+             10    0.000000E+00    1.000000E+00     1      yes
+             11    0.000000E+00    1.000000E+00     1      yes
+             12    0.000000E+00    1.000000E+00     1      yes
+          ------+---------------+---------------+-------+-------
+
+      (3) Parameters for the grid optimization step
+          Max.# of iterations: ITMX1 =        5
+          Expected accuracy  : Acc1  =   0.0200 %
+
+      (4) Parameters for the integration step
+          Max.# of iterations: ITMX2 =        5
+          Expected accuracy  : Acc2  =   0.0100 %
+
+                                                       Date: 26/11/22  12:19
+               Convergency Behavior for the Grid Optimization Step
+ ------------------------------------------------------------------------------
+ <- Result of  each iteration ->  <-     Cumulative Result     -> < CPU  time >
+  IT Eff R_Neg   Estimate  Acc %  Estimate(+- Error )order  Acc % ( H: M: Sec )
+ ------------------------------------------------------------------------------
+ ******* WARNING FROM BASES *******************
+ *  Negative FUNCTION at IT =  1 , node =   0 *
+ **********************************************
+   1   9  4.49  5.252E-04 93.188  5.252026(+-4.894275)E-04 93.188   0: 0: 0.04
+   2  75  9.38 -1.108E-07 ****** -1.105113(+-3.305748)E-07 ******   0: 0: 0.30
+   3  81  9.67  1.300E-06 59.388  1.080474(+-3.038826)E-07 ******   0: 0: 0.54
+   4  74 10.16  4.965E-06 68.871  1.461049(+-3.026897)E-07 ******   0: 0: 0.78
+   5  80 13.09  2.490E-05 51.557  1.598569(+-3.026057)E-07 ******   0: 0: 1.03
+ ------------------------------------------------------------------------------
+
+                                                       Date: 26/11/22  12:19
+               Convergency Behavior for the Integration Step      
+ ------------------------------------------------------------------------------
+ <- Result of  each iteration ->  <-     Cumulative Result     -> < CPU  time >
+  IT Eff R_Neg   Estimate  Acc %  Estimate(+- Error )order  Acc % ( H: M: Sec )
+ ------------------------------------------------------------------------------
+ ******* WARNING FROM BASES *******************
+ *  Negative FUNCTION at IT =  1 , node =   0 *
+ **********************************************
+   1  76 10.06  7.176E-05 71.065  7.175738(+-5.099409)E-05 71.065   0: 0: 1.35
+   2  74  9.57  1.641E-04 78.433  8.428602(+-4.740723)E-05 56.246   0: 0: 1.65
+   3  77 10.16  4.991E-05 57.808  5.920369(+-2.464731)E-05 41.631   0: 0: 1.90
+   4  76 11.04  9.675E-04 95.570  5.984862(+-2.463856)E-05 41.168   0: 0: 2.14
+   5  73  9.96  1.505E-05 85.646  2.467963(+-1.142234)E-05 46.282   0: 0: 2.39
+ ------------------------------------------------------------------------------
+ *******************************************************************************
+ * (((( Warning in the integration step ))))                                   *
+ *                                                                             *
+ * (1) Temp. accuracy of it-#  1 is too large comparing to 25.00 percent.      *
+ *        Temp. accuracy (71.0646 % )  >>   (25.0000 % )                       *
+ *                                                                             *
+ * (2) Temp. estimate of it-#  4 fluctuates more than  5.0*average-sigma.      *
+ *        Temp. Estimate (  9.674992 E -4)  >  (  0.952442+3.475437 ) E -4, or *
+ *        Temp. Estimate (  9.674992 E -4)  <  (  0.952442-3.475437 ) E -4     *
+ * (3) Error of it-#  4 fluctuates more than 5.0*average-sigma.                *
+ *        Temp. Error (  9.246394 E -4)  >  (  3.475437 E -4)                  *
+ *                                                                             *
+ *                                                                             *
+ *(( Suggestion ))                                                             *
+ * (1) Try integration again with larger number of sample points than this job.*
+ * or                                                                          *
+ * (2) The integral variables are not suited for the function.                 *
+ *     Take another integral variables !!                                      *
+ *                                                                             *
+ *******************************************************************************
+
+                    ****** END OF BASES *********
+
+
+     <<   Computing Time Information   >>
+
+               (1) For BASES              H: M:  Sec
+                   Overhead           :   0: 0: 0.00
+                   Grid Optim. Step   :   0: 0: 1.03
+                   Integration Step   :   0: 0: 1.36
+                   Go time for all    :   0: 0: 2.39
+
+               (2) Expected event generation time
+                   Expected time for 1000 events :      0.38 Sec
+ 
+ -------------------------------------------------------
+Energ, Xsect[pb], error :  0.130E+05   0.24679630E-04   0.11422340E-04
+ Cross_section_unit: pb
+ Cross_section_value:  2.467963022810045E-005
+ Cross_section_error:  1.142233999376437E-005
+ -------------------------------------------------------
+ Number of before-cut points:       10240
+ Number of after-cut points:        8652  0.844921875000000     
+ Number of NaN points:           0  0.000000000000000E+000
+ Number of bad points:           0  0.000000000000000E+000
+ Number of bad gram det. points (boxes):           0  0.000000000000000E+000
+ LHAPDFVersion:6.5.6     
+Thanks for using LHAPDF 6.5.6. Please make sure to cite the paper:
+  Eur.Phys.J. C75 (2015) 3, 132  (http://arxiv.org/abs/1412.7420)

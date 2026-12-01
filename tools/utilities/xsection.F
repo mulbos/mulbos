@@ -2233,3 +2233,130 @@ ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 
 
 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      subroutine get_amp2_hel_VV_gen2(amp, result)
+! for virt correction (input 2 amps: amp(:,:,1) is tree, amp(:,:,2) is virt)
+! result(1): tree-level interference
+! result(2): 2*Re(virt * tree^*) interference
+      use global_vars
+      implicit none
+      double complex amp(3,3,2), amp_all(2), amp_TT(2), amp_LL(2), amp_TL(2), amp_LT(2)
+      double precision result(2), amp2_all(2), amp2_TT(2), amp2_LL(2), amp2_TL(2), amp2_LT(2)
+      integer Hel3, Hel4, i      
+
+      amp_all(:) = (0d0, 0d0)
+      amp_TT(:)  = (0d0, 0d0)
+      amp_LL(:)  = (0d0, 0d0)
+      amp_TL(:)  = (0d0, 0d0)
+      amp_LT(:)  = (0d0, 0d0)
+
+      DO i = 1, 2
+        do Hel3 = 1, 3
+          do Hel4 = 1, 3
+            amp_all(i) = amp_all(i) + amp(Hel3, Hel4, i)
+
+            if (mod(Hel3, 2) .ne. 0 .and. mod(Hel4, 2) .ne. 0) then
+              ! Transverse - Transverse (TT)
+              amp_TT(i) = amp_TT(i) + amp(Hel3, Hel4, i)
+            else if (Hel3 .eq. 2 .and. Hel4 .eq. 2) then
+              ! Longitudinal - Longitudinal (LL)
+              amp_LL(i) = amp_LL(i) + amp(Hel3, Hel4, i)
+            else if (mod(Hel3, 2) .ne. 0 .and. Hel4 .eq. 2) then
+              ! Transverse - Longitudinal (TL)
+              amp_TL(i) = amp_TL(i) + amp(Hel3, Hel4, i)
+            else if (Hel3 .eq. 2 .and. mod(Hel4, 2) .ne. 0) then
+              ! Longitudinal - Transverse (LT)
+              amp_LT(i) = amp_LT(i) + amp(Hel3, Hel4, i)
+            endif
+          enddo
+        enddo
+      ENDDO
+
+      amp2_all(:) = DBLE(DCONJG(amp_all(1)) * amp_all(:))
+      amp2_TT(:)  = DBLE(DCONJG(amp_TT(1))  * amp_TT(:))
+      amp2_LL(:)  = DBLE(DCONJG(amp_LL(1))  * amp_LL(:))
+      amp2_TL(:)  = DBLE(DCONJG(amp_TL(1))  * amp_TL(:))
+      amp2_LT(:)  = DBLE(DCONJG(amp_LT(1))  * amp_LT(:))
+
+      ! Interference = Total - (TT + LL + TL + LT)
+      result = amp2_all - amp2_TT - amp2_LL - amp2_TL - amp2_LT
+      
+      end subroutine get_amp2_hel_VV_gen2
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      subroutine get_amp2_hel_VV(amp, result)
+! for tree level (input 1 amp)
+      use global_vars
+      implicit none
+      double complex amp(3,3), amp_all, amp_TT, amp_LL, amp_TL, amp_LT
+      double precision result, amp2_all, amp2_TT, amp2_LL, amp2_TL, amp2_LT
+      integer Hel3, Hel4
+
+      amp_all = (0d0, 0d0)
+      amp_TT  = (0d0, 0d0)
+      amp_LL  = (0d0, 0d0)
+      amp_TL  = (0d0, 0d0)
+      amp_LT  = (0d0, 0d0)
+
+      do Hel3 = 1, 3
+        do Hel4 = 1, 3
+          amp_all = amp_all + amp(Hel3, Hel4)
+
+          if (mod(Hel3, 2) .ne. 0 .and. mod(Hel4, 2) .ne. 0) then
+            ! Transverse - Transverse (TT)
+            amp_TT = amp_TT + amp(Hel3, Hel4)
+          else if (Hel3 .eq. 2 .and. Hel4 .eq. 2) then
+            ! Longitudinal - Longitudinal (LL)
+            amp_LL = amp_LL + amp(Hel3, Hel4)
+          else if (mod(Hel3, 2) .ne. 0 .and. Hel4 .eq. 2) then
+            ! Transverse - Longitudinal (TL)
+            amp_TL = amp_TL + amp(Hel3, Hel4)
+          else if (Hel3 .eq. 2 .and. mod(Hel4, 2) .ne. 0) then
+            ! Longitudinal - Transverse (LT)
+            amp_LT = amp_LT + amp(Hel3, Hel4)
+          endif
+        enddo
+      enddo
+
+      amp2_all = DBLE(DCONJG(amp_all) * amp_all)
+      amp2_TT  = DBLE(DCONJG(amp_TT)  * amp_TT)
+      amp2_LL  = DBLE(DCONJG(amp_LL)  * amp_LL)
+      amp2_TL  = DBLE(DCONJG(amp_TL)  * amp_TL)
+      amp2_LT  = DBLE(DCONJG(amp_LT)  * amp_LT)
+
+      ! Interference = Total - (TT + LL + TL + LT)
+      result = amp2_all - amp2_TT - amp2_LL - amp2_TL - amp2_LT
+
+      end subroutine get_amp2_hel_VV
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      subroutine get_amp2_hel_VV_cmplx(amp1, amp2, cres)
+! for spin-correlated complex interference (P1SquaredME in ppWW fin_ind)
+      use global_vars
+      implicit none
+      double complex amp1(3,3), amp2(3,3), cres
+      double complex a1_all, a1_TT, a1_LL, a1_TL, a1_LT
+      double complex a2_all, a2_TT, a2_LL, a2_TL, a2_LT
+      integer Hel3, Hel4
+      a1_all = (0d0,0d0); a1_TT = (0d0,0d0); a1_LL = (0d0,0d0); a1_TL = (0d0,0d0); a1_LT = (0d0,0d0)
+      a2_all = (0d0,0d0); a2_TT = (0d0,0d0); a2_LL = (0d0,0d0); a2_TL = (0d0,0d0); a2_LT = (0d0,0d0)
+      do Hel3 = 1, 3
+        do Hel4 = 1, 3
+          a1_all = a1_all + amp1(Hel3, Hel4)
+          a2_all = a2_all + amp2(Hel3, Hel4)
+          if (mod(Hel3, 2) .ne. 0 .and. mod(Hel4, 2) .ne. 0) then
+            a1_TT = a1_TT + amp1(Hel3, Hel4)
+            a2_TT = a2_TT + amp2(Hel3, Hel4)
+          else if (Hel3 .eq. 2 .and. Hel4 .eq. 2) then
+            a1_LL = a1_LL + amp1(Hel3, Hel4)
+            a2_LL = a2_LL + amp2(Hel3, Hel4)
+          else if (mod(Hel3, 2) .ne. 0 .and. Hel4 .eq. 2) then
+            a1_TL = a1_TL + amp1(Hel3, Hel4)
+            a2_TL = a2_TL + amp2(Hel3, Hel4)
+          else if (Hel3 .eq. 2 .and. mod(Hel4, 2) .ne. 0) then
+            a1_LT = a1_LT + amp1(Hel3, Hel4)
+            a2_LT = a2_LT + amp2(Hel3, Hel4)
+          endif
+        enddo
+      enddo
+      cres = DCONJG(a2_all)*a1_all - DCONJG(a2_TT)*a1_TT
+     &     - DCONJG(a2_LL)*a1_LL - DCONJG(a2_TL)*a1_TL - DCONJG(a2_LT)*a1_LT
+      end subroutine get_amp2_hel_VV_cmplx
