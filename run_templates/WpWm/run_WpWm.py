@@ -6,9 +6,9 @@ import re
 from glob import glob
 
 def run():
-    n_stat = 10 # number of random points is 2**(n_stat)
-
-    i_seed = 1 # choose a random seed for MC sampling
+    n_stat = 11 # number of random points is 2**(n_stat)
+    seed_range = [1,2,3]
+    #seed_range = [1]
 
     # for scale-uncertainty calculation,
     # choose factorization and renormalization scale factors,
@@ -43,8 +43,8 @@ def run():
     print("IDc_range_all =",IDc_range_all)
 
     # polarizations:
-    IDh_range = [22,55,52,25,44]
-    #IDh_range = [22] # Ninh test
+    #IDh_range = [22,55,52,25,44]
+    IDh_range = [22] # Ninh test
     if (CALCULATION == "off_shell"):
         IDh_range = [44] # only unpolarized cross section available
 
@@ -57,6 +57,8 @@ def run():
 # checking a specific process:
 #    IDp_range = [6]
 
+###[submit jobs
+    job_count = 0
     i_process = -1
     for IDp in IDp_range:
         i_process += 1
@@ -67,7 +69,13 @@ def run():
 
         for IDc in IDc_range:
             for IDh in IDh_range:
-                submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                for i_seed in seed_range:
+                    submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                    job_count += 1
+
+    print(f"Total jobs submitted: {job_count}")
+###]submit jobs
+
 
 ##############################################################
 ### Location of MulBos:

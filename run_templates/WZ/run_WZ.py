@@ -32,7 +32,8 @@ def run():
     energy = 13000 # collision energy in GeV
 
     # process-ID list (WpZ=1, WmZ=2):
-    IDp_range = [1,2]
+    #IDp_range = [1,2]
+    IDp_range = [1]
 
     # predefined sub-contribution ranges:
     IDc_range_OffShell = [0] # only LO available

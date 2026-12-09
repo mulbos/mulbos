@@ -20,18 +20,18 @@ def run():
 
     # choose which calculation,
     # "off_shell", "POLAR_LO", "POLAR_NLOQCD", "POLAR_NLOQCDEW":
-    CALCULATION = "POLAR_NLOQCDEW"
+    CALCULATION = "POLAR_LO"
 
     # sub-dominant contributions for POLAR calculations:
-    gg_process = True
-    bb_process = 2 # (choose 0 for NO bb, 1 for LO, 2 for NLO)
+    gg_process = False
+    bb_process = 0 # (choose 0 for NO b-processes, 1 to include LO bb, 2 to include NLO b-processes)
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
     recompile_proc = 0
 
     # choose an output diretory name:
     postfix=''
-    output_dir='results_'+str(n_stat)+postfix
+    output_dir='results_'+CALCULATION+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
     
