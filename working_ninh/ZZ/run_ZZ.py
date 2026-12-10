@@ -27,7 +27,7 @@ def run():
     bb_process = 0 # (choose 0 for NO b-processes, 1 to include LO bb, 2 to include NLO b-processes)
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
-    recompile_proc = 0
+    recompile_proc = 1
 
     # choose an output diretory name:
     postfix=''
@@ -42,8 +42,8 @@ def run():
     print("IDc_range_all =",IDc_range_all)
 
     # polarizations:
-    #IDh_range = [22,55,52,25,44,-44]
-    IDh_range = [22]
+    IDh_range = [22,55,52,25,44,-44]
+    #IDh_range = [22]
     if (CALCULATION == "off_shell"):
         IDh_range = [44] # only unpolarized cross section available
 
