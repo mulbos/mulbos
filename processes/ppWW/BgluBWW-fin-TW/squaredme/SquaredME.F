@@ -78,6 +78,7 @@ C Hel4 (W_rem), Hel5 (W_top), Hel6 (B), Hel7 (e+), Hel8 (nue), Hel9 (mu-), Hel10
 
 ***[for qq->W+V*Br(W+)*Br(V)
         Ctree1(1) = 0
+        if (lPOLAR_INTERF) amp_VV = (0d0, 0d0)
 ! note: this ordering 345 differs between Top (34 = T Wm) and anti-Top (34 = Tbar Wp)
         do Hel5 = hel_W_min, hel_W_max, hel_W_step ! for V1=Wp
         do Hel4 = hel_Z_min, hel_Z_max, hel_Z_step ! for V2=Wm
@@ -98,7 +99,7 @@ c          print*,"hel 789", Hel7, Hel8, Hel9, Hel10, ampW, ampWm, ampT
      &  /((SV1 - CMWsq)*(SV2 - CMWsq)*(SV3 - CMTsq))
 
         Ctree1(1) = Ctree1(1) + temp
-        if (lPOLAR_INTERF) amp_VV(Hel5,Hel4) = temp
+        if (lPOLAR_INTERF) amp_VV(Hel5,Hel4) = amp_VV(Hel5,Hel4) + temp
 
         enddo
         enddo

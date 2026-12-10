@@ -76,6 +76,7 @@ C Hel4 (W+), Hel5 (Z), Hel6 (T), Hel7 (e+), Hel8 (nue), Hel9 (mu+), Hel10 (mu-)
        DO Hel2 = -1, 1, 2 ! initial photon
 ***[for qq->W+V*Br(W+)*Br(V)
         Ctree1(1) = 0
+        if (lPOLAR_INTERF) amp_VV = (0d0, 0d0)
 
         do Hel4 = hel_W_min, hel_W_max, hel_W_step ! for V1=Wp
         do Hel5 = hel_Z_min, hel_Z_max, hel_Z_step ! for V2=Wm
@@ -96,7 +97,7 @@ c          print*,"hel 789", Hel7, Hel8, Hel9, Hel10, ampW, ampWm, ampT
      &  /((SV1 - CMWsq)*(SV2 - CMWsq)*(SV3 - CMTsq))
 
         Ctree1(1) = Ctree1(1) + temp
-        if (lPOLAR_INTERF) amp_VV(Hel4,Hel5) = temp
+        if (lPOLAR_INTERF) amp_VV(Hel4,Hel5) = amp_VV(Hel4,Hel5) + temp
 
         enddo
         enddo

@@ -192,16 +192,17 @@ def _format_ab_fixed(val, err):
 # FILE PARSING UTILITIES
 # ==============================================================================
 def parse_xs_from_text(text):
-    """Parse cross section and error from text."""
+    """Parse energy, cross section, and error from text."""
     m = re.search(
         r"Energ,\s*Xsect\[pb\],\s*error\s*:\s*([+-]?\S+)\s+([+-]?\S+)\s+([+-]?\S+)",
         text,
     )
     if m:
         try:
+            energy = float(m.group(1).replace("D", "E").replace("d", "E"))
             mean = float(m.group(2).replace("D", "E").replace("d", "E"))
             err = float(m.group(3).replace("D", "E").replace("d", "E"))
-            return mean * UNIT_SCALE, err * UNIT_SCALE
+            return mean * UNIT_SCALE, err * UNIT_SCALE, energy
         except ValueError:
             pass
 
@@ -211,10 +212,10 @@ def parse_xs_from_text(text):
         try:
             mean = float(m1.group(1).replace("D", "E").replace("d", "E"))
             err = float(m2.group(1).replace("D", "E").replace("d", "E"))
-            return mean * UNIT_SCALE, err * UNIT_SCALE
+            return mean * UNIT_SCALE, err * UNIT_SCALE, 13000.0
         except ValueError:
             pass
-    return None, None
+    return None, None, None
 
 
 def resolve_output_file(run_dir):
@@ -234,13 +235,13 @@ def resolve_output_file(run_dir):
 def parse_xs_file(run_dir):
     target_file = resolve_output_file(run_dir)
     if not target_file or not os.path.isfile(target_file):
-        return None, None, None
+        return None, None, None, None
 
     with open(target_file, "r", encoding="utf-8", errors="ignore") as f:
         text = f.read()
 
-    v, e = parse_xs_from_text(text)
-    return v, e, os.path.basename(target_file)
+    v, e, energy = parse_xs_from_text(text)
+    return v, e, energy, os.path.basename(target_file)
 
 
 def read_dist_file(dist_path):
@@ -626,6 +627,7 @@ def main():
     # Map (pol, idp, idc) to combined cross section after weighted averaging seeds
     xs_map = {}
     missing_count = 0
+    detected_energy = 13000.0
 
     for pol in pol_list:
         for idp in idp_list:
@@ -640,9 +642,11 @@ def main():
 
                 seed_xs_list = []
                 for r_dir in run_dirs:
-                    v, e, src_file = parse_xs_file(r_dir)
+                    v, e, energy, src_file = parse_xs_file(r_dir)
                     if v is not None:
                         seed_xs_list.append((v, e))
+                        if energy is not None:
+                            detected_energy = energy
 
                 if not seed_xs_list:
                     msg = f"[WARNING] No valid xs output found for pol={pol}, IDp={idp}, IDc={idc} in {len(run_dirs)} seed dir(s)"
@@ -666,7 +670,20 @@ def main():
 
     # 2. Process distributions (Combine seeds per channel -> Unweighted sum over channels -> Plot)
     sum_and_plot_distributions(found, pol_list, idp_list, all_idcs, out_dist_dir, out_plot_dir, log_lines, mode=args.mode)
-    print(f"[OK] Saved summed distributions: {out_dist_dir}")
+
+    # 3. Export plain-text total cross-section files (<pol_label>_xs) into dist/
+    unit_full = "femtobarn" if UNIT == "fb" else "picobarn"
+    for idx, pol in enumerate(pol_list):
+        pol_label, _ = get_pol_meta(pol, idx, len(pol_list))
+        v_tot, e_tot = sum_xs_unweighted(xs_map, pol, idp_list, all_idcs)
+        if v_tot is not None:
+            xs_out_path = os.path.join(out_dist_dir, f"{pol_label}_xs")
+            with open(xs_out_path, "w", encoding="utf-8") as f:
+                f.write(f"# total cross section in {unit_full} ({pol_label})\n")
+                f.write(f"{'Energy_collision':<20} {'mean':<20} {'error':<20}\n")
+                f.write(f"{f'{detected_energy:.6E}':<20} {f'{v_tot:.8E}':<20} {f'{e_tot:.8E}':<20}\n")
+
+    print(f"[OK] Saved summed distributions & *_xs files: {out_dist_dir}")
     print(f"[OK] Saved plots: {out_plot_dir}")
 
     with open(out_log, "w", encoding="utf-8") as f:

@@ -51,7 +51,7 @@ Process:    2     -1    -11     12    -13     13
  ============================
  Reference frame information:
  Reference frame: V...V cms frame
- Polarization_ID:         -44
+ Polarization_ID:          25
  OS_mapping_ID:           1
  ============================
  SM coupling parameters:
@@ -104,7 +104,7 @@ Process:    2     -1    -11     12    -13     13
  Monte_Carlo_random_seed:           1
  ============================
 
-                                                       Date: 26/12/ 1  12:13
+                                                       Date: 26/12/ 2  14:30
         **********************************************************
         *                                                        *
         *     BBBBBBB     AAAA     SSSSSS   EEEEEE   SSSSSS      *
@@ -153,7 +153,7 @@ Process:    2     -1    -11     12    -13     13
           Max.# of iterations: ITMX2 =        5
           Expected accuracy  : Acc2  =   0.0100 %
 
-                                                       Date: 26/12/ 1  12:13
+                                                       Date: 26/12/ 2  14:30
                Convergency Behavior for the Grid Optimization Step
  ------------------------------------------------------------------------------
  <- Result of  each iteration ->  <-     Cumulative Result     -> < CPU  time >
@@ -162,85 +162,35 @@ Process:    2     -1    -11     12    -13     13
  ******* WARNING FROM BASES *******************
  *  Negative FUNCTION at IT =  1 , node =   0 *
  **********************************************
-   1   9  4.57 -2.694E-05 86.611 -2.693507(+-2.332861)E-05 86.611   0: 0: 1.25
-   2  44 22.31  1.039E-05 87.409  5.477685(+-8.462115)E-06 ******   0: 0: 3.64
-   3  55 27.27  5.431E-06 ******  5.445694(+-4.738640)E-06 87.016   0: 0: 5.46
-   4  55 27.10  2.280E-07 ******  2.392991(+-3.052392)E-06 ******   0: 0: 7.12
-   5  51 26.32 -4.068E-06 98.729  0.027468(+-2.430213)E-06 ******   0: 0: 8.47
- ------------------------------------------------------------------------------
-
-                                                       Date: 26/12/ 1  12:13
-               Convergency Behavior for the Integration Step      
- ------------------------------------------------------------------------------
- <- Result of  each iteration ->  <-     Cumulative Result     -> < CPU  time >
-  IT Eff R_Neg   Estimate  Acc %  Estimate(+- Error )order  Acc % ( H: M: Sec )
- ------------------------------------------------------------------------------
- ******* WARNING FROM BASES *******************
- *  Negative FUNCTION at IT =  1 , node =   0 *
- **********************************************
-   1  53 25.71 -1.017E-06 ****** -1.017111(+-4.278389)E-06 ******   0: 0: 9.89
-   2  51 25.63 -5.026E-06 69.971 -3.409621(+-2.716870)E-06 79.682   0: 0:11.31
-   3  50 25.10 -3.137E-06 ****** -3.320451(+-2.229352)E-06 67.140   0: 0:12.76
-   4  51 24.51 -4.057E-06 95.028 -3.504948(+-1.929865)E-06 55.061   0: 0:14.06
-   5  52 25.44  5.223E-06 75.016 -1.800713(+-1.731216)E-06 96.141   0: 0:15.40
- ------------------------------------------------------------------------------
- *******************************************************************************
- * (((( Warning in the integration step ))))                                   *
- *                                                                             *
- * (1) Temp. accuracy of it-#  1 is too large comparing to 25.00 percent.      *
- *        Temp. accuracy (******* % )  >>   (25.0000 % )                       *
- *                                                                             *
- *                                                                             *
- *(( Suggestion ))                                                             *
- * (1) Try integration again with larger number of sample points than this job.*
- * or                                                                          *
- * (2) The integral variables are not suited for the function.                 *
- *     Take another integral variables !!                                      *
- *                                                                             *
- *******************************************************************************
-
-                    ****** END OF BASES *********
-
-
-     <<   Computing Time Information   >>
-
-               (1) For BASES              H: M:  Sec
-                   Overhead           :   0: 0: 0.00
-                   Grid Optim. Step   :   0: 0: 8.47
-                   Integration Step   :   0: 0: 6.92
-                   Go time for all    :   0: 0:15.40
-
-               (2) Expected event generation time
-                   Expected time for 1000 events :      0.48 Sec
- 
- -------------------------------------------------------
-Energ, Xsect[pb], error :  0.130E+05  -0.18007128E-05   0.17312155E-05
- Cross_section_unit: pb
- Cross_section_value: -1.800712824342697E-006
- Cross_section_error:  1.731215504437899E-006
- -------------------------------------------------------
- Number of before-cut points:       40960
- Number of after-cut points:       19497  0.476000976562500     
- Number of NaN points:           0  0.000000000000000E+000
- Number of bad points:           0  0.000000000000000E+000
- Number of bad gram det. points (boxes):           0  0.000000000000000E+000
- LHAPDFVersion:6.5.6     
- LoopInts information:
- Caching is on.
- UV regulator: delta  =  0.000000000000000000000000000000000E+0000
- IR regulator: lambda =   1.00000000000000000000000000000000      
- DR regulator: mudim  =   1.00000000000000000000000000000000      
- xrat switch : xrat   =   1.00000000000000000000000000000000      
- 3pt maximal rank =           3
- 4pt maximal rank =           3
- 5pt maximal rank =          -1
- precision para   : prec   =  3.851859888774471706111955885169855E-0034
- small-mass apprx : stab0  =  9.999999999999999094962236517725194E-0013
- precision para   : prec   =  4.440892098500626E-016
- small-mass apprx : stab0  =  1.000000000000000E-006
- 3-pt cutoff : stab3  =  1.000000000000000E-004
- 4-pt cutoff : stab4  =  1.000000000000000E-003
- 5-pt cutoff : stab5  =  1.000000000000000E-010
- 6-pt cutoff : stab6  =  1.000000000000000E-012
+   1   9  8.30 -1.902E-05 30.674 -1.901503(+-0.583272)E-05 30.674   0: 0: 1.24
+   2  45 33.67 -1.750E-05 15.432 -1.776526(+-0.245040)E-05 13.793   0: 0: 4.26
+   3  52 38.65 -1.470E-05 11.889 -1.573018(+-0.142256)E-05  9.043   0: 0: 6.98
+   4  55 38.75 -1.244E-05 10.269 -1.391054(+-0.095056)E-05  6.833   0: 0: 9.85
+forrtl: error (69): process interrupted (SIGINT)
+Image              PC                Routine            Line        Source             
+libc.so.6          00007E7462845330  Unknown               Unknown  Unknown
+mulbos             000000000060D2A7  __mulq.L              Unknown  Unknown
+mulbos             0000000000589FAF  Unknown               Unknown  Unknown
+mulbos             0000000000583D1F  Unknown               Unknown  Unknown
+mulbos             0000000000582176  Unknown               Unknown  Unknown
+mulbos             00000000004B626A  Unknown               Unknown  Unknown
+mulbos             00000000004A58A9  Unknown               Unknown  Unknown
+mulbos             0000000000582176  Unknown               Unknown  Unknown
+mulbos             0000000000500E77  Unknown               Unknown  Unknown
+mulbos             00000000004C111F  Unknown               Unknown  Unknown
+mulbos             000000000054BF26  Unknown               Unknown  Unknown
+mulbos             000000000040DBEC  Unknown               Unknown  Unknown
+mulbos             00000000004076F3  Unknown               Unknown  Unknown
+mulbos             000000000045369A  Unknown               Unknown  Unknown
+mulbos             000000000044BD83  Unknown               Unknown  Unknown
+mulbos             00000000004894AE  Unknown               Unknown  Unknown
+mulbos             00000000004871E1  Unknown               Unknown  Unknown
+mulbos             000000000044B4FB  Unknown               Unknown  Unknown
+mulbos             0000000000448CBB  Unknown               Unknown  Unknown
+mulbos             0000000000407312  Unknown               Unknown  Unknown
+mulbos             0000000000406F9D  Unknown               Unknown  Unknown
+libc.so.6          00007E746282A1CA  Unknown               Unknown  Unknown
+libc.so.6          00007E746282A28B  __libc_start_main     Unknown  Unknown
+mulbos             0000000000406E85  Unknown               Unknown  Unknown
 Thanks for using LHAPDF 6.5.6. Please make sure to cite the paper:
   Eur.Phys.J. C75 (2015) 3, 132  (http://arxiv.org/abs/1412.7420)

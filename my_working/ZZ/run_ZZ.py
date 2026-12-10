@@ -42,7 +42,7 @@ def run():
     print("IDc_range_all =",IDc_range_all)
 
     # polarizations:
-    IDh_range = [22,55,52,25,44]
+    IDh_range = [-44]
     #IDh_range = [22]
     if (CALCULATION == "off_shell"):
         IDh_range = [44] # only unpolarized cross section available
@@ -70,10 +70,10 @@ def run():
 
 ##############################################################
 ### Location of MulBos:
-home_mulbos='/hdd1/ldninh/hahn/working/MulBos_public/github/MulBos'
+home_mulbos='/home/cuonglevan/mulbos'
 
 ### Location of LHAPDF:
-LHAPDF = "/home/ldninh/codes_hep/lib/lhapdf-6.5.6"
+LHAPDF = "/home/cuonglevan/LHAPDF"
 
 home=os.getcwd()
 

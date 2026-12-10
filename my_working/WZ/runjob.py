@@ -208,7 +208,7 @@ def submit(args):
 # MAIN PIPELINE CONTROLLER
 # ==============================================================
 def run():
-    n_stat = 12
+    n_stat = 15
     i_seed = 1
 
     i_scale_F = 1.0
@@ -238,7 +238,8 @@ def run():
     elif CALCULATION == "off_shell":
         IDc_range = IDc_range_OffShell
 
-    IDh_range = [22, 55, 52, 25, 44]
+    #IDh_range = [22, 55, 52, 25, 44]
+    IDh_range = [-44]
     if IDc_range == IDc_range_OffShell:
         IDh_range = [44]
 
