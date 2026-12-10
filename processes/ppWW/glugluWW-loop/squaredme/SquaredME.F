@@ -28,6 +28,8 @@
 	equivalence (Hel(8), Hel8)
 
 	data MatSUN /1*bogus/
+        double complex amp_VV(-1:1,-1:1)
+        double precision amp2_qqll
 
         integer nSUNtree
         parameter (nSUNtree = 1)
@@ -94,13 +96,19 @@ cc	call vertZ_Gen5 ! zero due to Landau-Yang theorem
      &  /((S34 - CMWsq)*(S56 - CMWsq))
 
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4) = temp
 
         enddo
         enddo
 c#endif
 ***]for qq->W+V*Br(W+)*Br(V)
 
-	result(1) = result(1) + sumup(Ctree1, Ctree1)
+        if (lPOLAR_INTERF) then
+          call get_amp2_hel_VV(amp_VV(-1,-1), amp2_qqll)
+          result(1) = result(1) + amp2_qqll*DBLE(MatSUN(1,1))
+        else
+          result(1) = result(1) + sumup(Ctree1, Ctree1)
+        endif
 	enddo
 	enddo
 ***]sum over gluon helicities

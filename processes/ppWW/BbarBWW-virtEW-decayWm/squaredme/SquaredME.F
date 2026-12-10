@@ -28,6 +28,8 @@
 	equivalence (Hel(8), Hel8)
 
 	data MatSUN /1*bogus/
+        double complex amp_VV(-1:1,-1:1,2)
+        double precision amp2_qqll(2)
 
         integer nSUNtree
         parameter (nSUNtree = 1)
@@ -85,19 +87,27 @@ c	call markcache
         temp = -CtreeVV(1)*amWp(1)*amWm(1)
      &  /((S34 - CMWsq)*(S56 - CMWsq))
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4,1) = temp
 ***]tree combined
 ***[loop combined        
         temp = 
      & -CtreeVV(1)*amWp(1)*amWm(2)
         temp = temp/((S34 - CMWsq)*(S56 - CMWsq))
         Cloop1(1) = Cloop1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4,2) = temp
 ***]loop combined
         enddo
         enddo
 ***]for qq->W+V*Br(W+)*Br(V)
 
-	result(1) = result(1) + sumup(Ctree1, Ctree1)
-	result(2) = result(2) + 2*sumup(Cloop1, Ctree1)
+        if (lPOLAR_INTERF) then
+          call get_amp2_hel_VV_gen2(amp_VV(-1,-1,1), amp2_qqll)
+          result(1) = result(1) + amp2_qqll(1)*DBLE(MatSUN(1,1))
+          result(2) = result(2) + 2*amp2_qqll(2)*DBLE(MatSUN(1,1))
+        else
+          result(1) = result(1) + sumup(Ctree1, Ctree1)
+          result(2) = result(2) + 2*sumup(Cloop1, Ctree1)
+        endif
 
 	enddo
 ***]sum over quark helicities

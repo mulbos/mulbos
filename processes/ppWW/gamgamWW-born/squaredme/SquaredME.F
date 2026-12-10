@@ -29,6 +29,8 @@
 
         integer nSUNtree
         parameter (nSUNtree = 1)
+        double complex amp_VV(-1:1,-1:1)
+        double precision amp2_qqll
         double complex Ctree1(nSUNtree), CtreeVV(nSUNtree), temp
         double complex ampW, ampWm
         double precision S34, S56
@@ -84,13 +86,19 @@ c          print*,"hel 5678", Hel5, Hel6, Hel7, Hel8, ampW, ampZ
      &  /((S34 - CMWsq)*(S56 - CMWsq))
 
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4) = temp
 
         enddo
         enddo
 c#endif
 ***]for qq->W+V*Br(W+)*Br(V)
 
-	result(1) = result(1) + sumup(Ctree1, Ctree1)
+        if (lPOLAR_INTERF) then
+          call get_amp2_hel_VV(amp_VV(-1,-1), amp2_qqll)
+          result(1) = result(1) + amp2_qqll
+        else
+          result(1) = result(1) + sumup(Ctree1, Ctree1)
+        endif
 	enddo
 	enddo
 ***]sum over photon helicities

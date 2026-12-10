@@ -544,8 +544,14 @@ contains
         lTTL_combined = .true.
        else if (polar_case.eq.-522) then
         lTLL_combined = .true.
-       else if (polar_case.eq.-444) then
+       else if (polar_case.eq.-444 .or. polar_case.eq.-44) then
         lPOLAR_INTERF = .true.
+        hel_W_min = -1
+        hel_W_max = 1
+        hel_W_step = 1
+        hel_Z_min = -1
+        hel_Z_max = 1
+        hel_Z_step = 1
        endif
       else
       ! update hel ranges and step:

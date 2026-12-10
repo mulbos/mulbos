@@ -31,6 +31,8 @@
 
         integer nSUNtree
         parameter (nSUNtree = 1)
+        double complex amp_VV1(-1:1,-1:1), amp_VV2(-1:1,-1:1)
+        double complex amp2_qqll_c
         double complex Ctree1(nSUNtree), CtreeVV(nSUNtree), temp
         double complex ampW, ampWm
         double precision S34, S56
@@ -108,12 +110,15 @@ c          print*,"hel 5678", Hel5, Hel6, Hel7, Hel8, ampW, ampZ
      &  /((S34 - CMWsq)*(S56 - CMWsq))
 
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV2(Hel3,Hel4) = temp
+        if (lPOLAR_INTERF) amp_VV1(Hel3,Hel4) = temp
 
         enddo
         enddo
 c#endif
 ***]for qq->W+V*Br(W+)*Br(V)
        amp1(1) = Ctree1(1)
+        if (lPOLAR_INTERF) amp_VV2 = amp_VV1
 !!!]amp_i
 
 !!![amp_j
@@ -153,7 +158,12 @@ c#endif
 	endif
 !!!]amp_j
 
-	result(1) = result(1) + P1sumup(amp1(1), Ctree1)
+	if (lPOLAR_INTERF) then
+          call get_amp2_hel_VV_cmplx(amp_VV1(-1,-1), amp_VV2(-1,-1), amp2_qqll_c)
+          result(1) = result(1) + amp2_qqll_c
+        else
+          result(1) = result(1) + P1sumup(amp1(1), Ctree1)
+        endif
 	enddo
 ***]sum over quark helicities
 

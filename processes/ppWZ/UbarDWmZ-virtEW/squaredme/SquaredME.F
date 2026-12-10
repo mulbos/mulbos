@@ -28,6 +28,8 @@
 	equivalence (Hel(8), Hel8)
 
 	data MatSUN /1*bogus/
+        double complex amp_VV(-1:1,-1:1,2)
+        double precision amp2_qqll(2)
 
         integer nSUNtree
         parameter (nSUNtree = 1)
@@ -110,18 +112,26 @@ c          print*,"hel 5678", Hel5, Hel6, Hel7, Hel8, ampW, ampZ
         temp = -CtreeVV(1)*ampW*ampZ
      &  /((S34 - CMWsq)*(S56 - CMZsq))
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4,1) = temp
 ***]tree combined
 ***[loop combined
         temp = -CloopVV(1)*ampW*ampZ
      &  /((S34 - CMWsq)*(S56 - CMZsq))
         Cloop1(1) = Cloop1(1) + temp
+        if (lPOLAR_INTERF) amp_VV(Hel3,Hel4,2) = temp
 ***]loop combined
         enddo
         enddo
 ***]for qq->W+V*Br(W+)*Br(V)
 
-	result(1) = result(1) + sumup(Ctree1, Ctree1)
-	result(2) = result(2) + 2*sumup(Cloop1, Ctree1)
+        if (lPOLAR_INTERF) then
+          call get_amp2_hel_VV_gen2(amp_VV(-1,-1,1), amp2_qqll)
+          result(1) = result(1) + amp2_qqll(1)*DBLE(MatSUN(1,1))
+          result(2) = result(2) + 2*amp2_qqll(2)*DBLE(MatSUN(1,1))
+        else
+          result(1) = result(1) + sumup(Ctree1, Ctree1)
+          result(2) = result(2) + 2*sumup(Cloop1, Ctree1)
+        endif
 
 	enddo
 
