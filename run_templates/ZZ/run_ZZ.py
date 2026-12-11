@@ -8,7 +8,8 @@ from glob import glob
 def run():
     n_stat = 15 # number of random points is 2**(n_stat)
 
-    i_seed = 1 # choose a random seed for MC sampling
+    #seed_range = [1,2,3] # choose random seeds for MC sampling
+    seed_range = [1]
 
     # for scale-uncertainty calculation,
     # choose factorization and renormalization scale factors,
@@ -20,18 +21,18 @@ def run():
 
     # choose which calculation,
     # "off_shell", "POLAR_LO", "POLAR_NLOQCD", "POLAR_NLOQCDEW":
-    CALCULATION = "POLAR_LO"
+    CALCULATION = "POLAR_NLOQCDEW"
 
     # sub-dominant contributions for POLAR calculations:
-    gg_process = False
-    bb_process = 0 # (choose 0 for NO b-processes, 1 to include LO bb, 2 to include NLO b-processes)
+    gg_process = True
+    bb_process = 2 # (choose 0 for NO b-processes, 1 to include LO bb, 2 to include NLO b-processes)
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
     recompile_proc = 0
 
     # choose an output diretory name:
     postfix=''
-    output_dir='results_'+CALCULATION+str(n_stat)+postfix
+    output_dir='results_'+CALCULATION+'_'+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
     
@@ -42,7 +43,7 @@ def run():
     print("IDc_range_all =",IDc_range_all)
 
     # polarizations:
-    IDh_range = [22,55,52,25,44]
+    IDh_range = [22,55,52,25,44,-44]
     #IDh_range = [22]
     if (CALCULATION == "off_shell"):
         IDh_range = [44] # only unpolarized cross section available
@@ -56,23 +57,31 @@ def run():
 # checking a specific process:
 #    IDp_range = [8]
 
+###[submit jobs
+    job_count = 0
     i_process = -1
     for IDp in IDp_range:
         i_process += 1
         IDc_range = IDc_range_all[i_process]
 
 # checking a specific contribution:
-#        IDc_range = [1]
+#        IDc_range = [6]
 
         for IDc in IDc_range:
             for IDh in IDh_range:
-                submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                for i_seed in seed_range:
+                    submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                    job_count += 1
+
+    print(f"Total jobs submitted: {job_count}")
+###]submit jobs
+
 
 ##############################################################
-### Location of MulBos:
+### Location of MulBos home directory:
 home_mulbos='/hdd1/ldninh/hahn/working/MulBos_public/github/MulBos'
 
-### Location of LHAPDF:
+### Location of LHAPDF installation directory:
 LHAPDF = "/home/ldninh/codes_hep/lib/lhapdf-6.5.6"
 
 home=os.getcwd()

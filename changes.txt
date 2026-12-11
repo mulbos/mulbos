@@ -1,0 +1,8 @@
++++ December 2026, 11:
+__ corrected a bug in the SquaredME1() of qgamqWW-fin processes to take into account the imaginary part 
+of the off-diagonal terms (of the gamgam > WW reduced amplitudes). 
+This has a super tiny effect on the results of the NLOEW corrections for WW. 
+Only the qgamq-fin processes (IDc = 12,13) are affected. 
+Results of the 2025 WW publications are not affected as the effect is invisible at the precision-level there.
+__ added option IDh = -44 (calculate the polarization interference directly) for all contributions.
+__ added lcheck_IR_limits (to check the IR limits for subtraction terms).

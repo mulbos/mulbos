@@ -1,6 +1,7 @@
 # Makefile for generating presentation $(TARGET).pdf from $(TARGET).tex
 
 TARGET = Manual
+#TARGET = diff
 
 Subfiles = $(TARGET).tex
 

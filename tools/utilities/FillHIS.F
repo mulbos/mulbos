@@ -11,16 +11,9 @@ C Note: fext are in partonic center-of-mass system frame
 	implicit none
 	integer i, j
 
-c#include "xsection.h"	
-
         double precision qext(proc_nlegs,4), kext, rgam, rbetgam
 	double precision FUNC, Gij, Jacb, x1, x2
 	double precision rext(proc_nlegs,4), fext(proc_nlegs,4)
-
-! for things like: check_IR_limits, etc
-      if (.not.lFill_Hist) then
-       return
-      endif
 
 * factor 1/2 since we will fill twice
         FUNC = Gij*Jacb/2

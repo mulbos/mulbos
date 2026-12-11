@@ -6,9 +6,10 @@ import re
 from glob import glob
 
 def run():
-    n_stat = 11 # number of random points is 2**(n_stat)
-    seed_range = [1,2,3]
-    #seed_range = [1]
+    n_stat = 15 # number of random points is 2**(n_stat)
+
+    #seed_range = [1,2,3]
+    seed_range = [1]
 
     # for scale-uncertainty calculation,
     # choose factorization and renormalization scale factors,
@@ -25,14 +26,14 @@ def run():
     # sub-dominant contributions for POLAR calculations:
     gg_process = True
     aa_process = True
-    bb_process = 2 # (choose 0 for NO bb, 1 for LO, 2 for NLO)
+    bb_process = 2 # (choose 0 for NO b-processes, 1 to include LO bb, 2 to include NLO b-processes)
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
     recompile_proc = 0
 
     # choose an output diretory name:
     postfix=''
-    output_dir='results_'+str(n_stat)+postfix
+    output_dir='results_'+CALCULATION+'_'+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
     
@@ -43,8 +44,8 @@ def run():
     print("IDc_range_all =",IDc_range_all)
 
     # polarizations:
-    #IDh_range = [22,55,52,25,44]
-    IDh_range = [22] # Ninh test
+    IDh_range = [22,55,52,25,44,-44]
+    #IDh_range = [22] # Ninh test
     if (CALCULATION == "off_shell"):
         IDh_range = [44] # only unpolarized cross section available
 
@@ -78,10 +79,10 @@ def run():
 
 
 ##############################################################
-### Location of MulBos:
-home_mulbos='/home/ldninh/projects/MulBos/MulBos_public/mulbos'
+### Location of MulBos home directory:
+home_mulbos='/hdd1/ldninh/hahn/working/MulBos_public/github/MulBos'
 
-### Location of LHAPDF:
+### Location of LHAPDF installation directory:
 LHAPDF = "/home/ldninh/codes_hep/lib/lhapdf-6.5.6"
 
 home=os.getcwd()

@@ -18,6 +18,7 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{soul}
+\usepackage{tabularx}
 
 \newcommand\sss{\mathchoice%
 {\displaystyle}%
@@ -207,17 +208,60 @@ The source code of \mulbos\ can be downloaded at
 %===================================================================
 
 \subsection{Prerequisites}
+The basic installation requires GNU {\tt make}, the Intel {\sc Fortran} compiler {\tt ifx}. 
+The loop integral library, \loopints, additionally needs a C compiler and has been tested
+with {\tt gcc}.
+\lhapdf\ (version $\ge$ 6.2.3 is recommended) \cite{Buckley:2014ana} should be installed by the user to provide parton distribution functions (PDFs).
 
-The basic installation requires GNU {\tt make}, the {\sc Fortran} compiler Intel {\tt ifx} \textcolor{red}{(ensure the Intel oneAPI environment is loaded via {\tt source /opt/intel/oneapi/setvars.sh}; alternatively, {\tt gfortran} is supported by setting {\tt Compiler\_new = "FC = gfortran"} in {\tt setup.py} and {\tt run\_VV.py})}. 
-A {\tt C} compiler is required for \loopints , which has been 
-tested with {\tt gcc}.
-The library \lhapdf \footnote{\tt
-\url{https://www.lhapdf.org/}}~\cite{Buckley:2014ana} is needed
-for parton distribution functions (PDF). 
+The current version of \mulbos\ cannot be compiled with {\tt gfortran} due to a specific implementation 
+of the loop integral library {\tt LoopInts}. The Intel Fortran compiler {\tt ifx} is therefore required. 
+It is free of charge and can be easily installed from APT or YUM repositories. 
+An APT installation proceeds via the following commands:
+\begin{verbatim}
+# Download and install the Intel GPG key
+wget -O- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW
+-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/oneapi-archive
+-keyring.gpg > /dev/null
 
-For easy compilation and run of the program, the simple python scripts {\tt setup.py} 
-and {\tt run\_VV.py} (with {\tt VV=WZ, WpWm, ZZ}, located in {\tt run\_templates}) are provided. 
-To run these scripts, {\tt python3} is needed. 
+# Add the Intel oneAPI repository
+echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https:
+//apt.repos.intel.com/oneapi all main" | sudo tee /etc/apt/sources.list.d/
+oneAPI.list
+
+# Update package lists and install the Fortran ifx compiler
+sudo apt update
+sudo apt install intel-oneapi-compiler-fortran
+\end{verbatim}
+If {\tt apt} is not available in your linux system, one can alternatively use {\tt dnf} as follows:
+\begin{verbatim}
+# Create the Intel oneAPI repository file
+sudo tee /etc/yum.repos.d/oneAPI.repo << EOF
+[oneAPI]
+name=Intel® oneAPI repository
+baseurl=https://yum.repos.intel.com/oneapi
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW
+-PRODUCTS.PUB
+EOF
+
+# Install the Fortran compiler
+sudo dnf install intel-oneapi-compiler-fortran
+\end{verbatim}
+%%%
+For either case, before running {\tt ifx}, one must load the oneAPI environment variables so that the shell can locate 
+the compiler and the needed libraries via this command:
+\begin{verbatim}
+source /opt/intel/oneapi/setvars.sh
+\end{verbatim}
+For convenience, one can add this line to {\tt .bashrc} so that the environment variables 
+are automatically loaded when a new terminal is opened.  
+
+For easy compilation, job submission, and result analysis, simple python scripts are provided. 
+To run these scripts, python 3 is additionally required. It is possible to compile all the libraries, launch calculations, and 
+combine results without using python. In that case, similar scripts (using Bash or another language) should be prepared as 
+a large number of contributions need to be separately calculated at NLO QCD+EW for every diboson process. 
 Please note that \lhapdf\ also requires {\tt python3} for installation. 
 %===================================================================
 
@@ -225,38 +269,57 @@ Please note that \lhapdf\ also requires {\tt python3} for installation.
 \label{sec:compile}
 Upon downloading \mulbos, one goes to the home directory of the program. 
 From here, the compilation can be done with one command: 
-\begin{center}
-{\tt python3 setup.py}
-\end{center}
-This command installs all necessary libraries, except for the \lhapdf. 
-\lhapdf\ (version $\ge$ 6.2.3 is recommended) must be installed separately 
-and the path to the installation folder must be provided in the {\tt run\_VV.py}.
-
-The current version of \mulbos\ is capable of calculating all polarized cross sections 
-for the 4 diboson processes $ZZ$, $W^+W^-$, $W^+Z$, and $W^-Z$ at NLO QCD+EW at proton-proton colliders. 
-Any kinematic distribution can be generated. Event generation is not yet available.
-
-Instructions to calculate polarized cross sections at NLO are given in \sect{sec:cal_pol_xs}. 
-Here we just explain how to perform a run. 
+\begin{verbatim}
+python3 setup.py
+\end{verbatim}
+This command installs all supporting libraries including {\tt FormCalc\_tools}, {\tt basesv5.1}, \\
+{\tt LoopInts}, {\tt utilities}. Note that the amplitudes are not compiled at this step.
 
 To perform a calculation for a specific process, say $ZZ$, one first creates a personal working directory 
 named e.g. {\tt my\_working}. This directory can be placed anywhere. A good place is the \mulbos\ home directory.
-One then \textcolor{red}{copies} the folder {\tt run\_templates/ZZ} to this working directory.
+One then copies the template folder {\tt run\_templates/ZZ}, containing the run script {\tt run\_ZZ.py} 
+and the input card files in the folder {\tt cards}, to this working directory. 
+
+From now on, the user works exclusively in the {\tt my\_working} directory. Leave the template files in the 
+directory {\tt run\_templates} untouched. 
 Go to the folder {\tt my\_working/ZZ} and edit the file {\tt run\_ZZ.py} to
 provide the path to \mulbos\ home directory (search {\tt home\_mulbos}) 
-and the path to LHAPDF library (search {\tt LHAPDF}). Then execute the following commands:
-\begin{center}
-{\tt python3 run\_ZZ.py}
-\end{center}
-You can change the run parameters in {\tt def run()}, the input parameters in\\ 
-{\tt cards/input.dat.in}, 
-and the cut parameters in {\tt cards/cuts.dat.in}. 
-These input and cut parameters have been chosen to be the same as \bib{Carrivale:2025mjy} for the sake of comparison.
+and the path to LHAPDF installation directory, say {\tt path\_LHAPDF}. 
 
-Upon running the {\tt run\_ZZ.py} script, a new folder named {\tt results\_*} (which is the default name, you can change it via 
-the variable {\tt output\_dir} in {\tt run\_ZZ.py}) is created if 
-it does not yet exist. The results are then 
-stored in this directory. Folders named {\tt run\_IDp\_IDc\_polXY\_*} are created \footnote{One can easily change this name in {\tt run\_ZZ.py}.}, 
+Before submitting job, make sure that the default PDF set \\
+{\tt NNPDF31\_nnlo\_as\_0118\_luxqed.LHgrid} is available in 
+your LHAPDF installation directory (the PDF set folder named {\tt NNPDF31\_nnlo\_as\_0118\_luxqed} must be placed 
+in the directory {\tt path\_LHAPDF/share/LHAPDF}). 
+This PDF set can be downloaded from the LHAPDF website. 
+To change to another PDF set, edit the entry {\tt PDF\_SET} in {\tt cards/input.dat.in}. 
+Note that a PDF set with the photon PDF is needed for NLO EW corrections or for LO processes with photons in the initial state. 
+
+The user then executes the following commands from the {\tt my\_working/ZZ} directory:
+\begin{verbatim}
+python3 run_ZZ.py
+\end{verbatim}
+This will compile the relevant $ZZ$ amplitude directories, 
+process the input parameter file {\tt cards/input.dat.in} and cut parameter file {\tt cards/cuts.dat.in}, 
+launch jobs, and write all results into a new directory named 
+{\tt results\_ZZ}. 
+
+Note that the amplitude directories are compiled only in the case they have not been compiled. 
+You can force recompilation of these directories via the setting {\tt recompile\_proc = 1} in 
+{\tt run\_ZZ.py}.
+
+The {\tt results\_ZZ} directory contains results of various contributions (e.g. LO, virtual corrections, real corrections) to 
+a particular polarization. The user then combines these contributions via the following command from the \mulbos\ home directory:
+\begin{verbatim}
+python3 analysis_box/analyze_results.py --dir path/to/results_ZZ/
+\end{verbatim}
+to obtain the final results in {\tt my\_working/ZZ/results\_ZZ\_summary}.
+
+\subsection{Result directory}
+\label{sec:result_dir}
+We now discuss the result directory {\tt results\_ZZ} (you can change this name via 
+the variable {\tt output\_dir} in {\tt run\_ZZ.py}). 
+
+Folders named {\tt run\_IDp\_IDc\_polXY\_*} are created \footnote{One can easily change this name in {\tt run\_ZZ.py}.}, 
 where {\tt IDp} and {\tt IDc} are the process and contribution identification numbers (ID), respectively.  
 The list of these identification numbers are provided in Tables \ref{tab:IDs_proc_cont_WpZ}, 
 \ref{tab:IDs_proc_cont_WmZ}, \ref{tab:IDs_proc_cont_WW_U}, \ref{tab:IDs_proc_cont_WW_D}, 
@@ -266,30 +329,63 @@ The list of these identification numbers are provided in Tables \ref{tab:IDs_pro
 The last index {\tt polXY} gives the polarization state, see \tab{tab:IDs_polars} for the list of 
 polarization IDs ({\tt XY=IDh}). 
 
-In the {\tt run\_IDp\_IDc\_polXY\_*} folder, the following files are created:
-\begin{enumerate}
-{\tt
-\item makefile
-\item main.F
-\item input.dat
-\item cuts.dat
-\item mulbos
-\item xs.txt
-\item dist/
-}
-\end{enumerate}
-This {\tt run\_IDp\_IDc\_polXY\_*} directory is a complete program in itself. 
+\begin{table}[ht!]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \fontsize{9}{11}\selectfont
+
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Filename} & \textbf{Description} \\
+        \hline
+        \texttt{makefile}
+        & Makefile used to compile the program. \\
+
+        \texttt{main.F}
+        & Main program. \\
+
+        \texttt{input.dat}
+        & Input file containing run and model parameters. \\
+
+        \texttt{cuts.dat}
+        & Input file specifying kinematic cuts. \\
+
+        \texttt{xs.txt}
+        & Output file containing the integrated cross section
+          and its MC uncertainty, together with
+          relevant run and model parameters. \\
+
+        \texttt{dist/}
+        & Output directory containing all kinematic distributions. \\
+
+        \texttt{mulbos}
+        & Executable generated by the Makefile. \\
+        \hline
+    \end{tabularx}
+
+    \caption{List of files and directories in the output directory
+    \texttt{run\_IDp\_IDc\_polXY\_*}.}
+    \label{tab:inside_run_dir}
+\end{table}
+%%%
+The content of the {\tt run\_IDp\_IDc\_polXY\_*} directory is listed in \tab{tab:inside_run_dir}.
+This directory is a complete program in itself. 
 One can copy this folder to another place and compile it to create the executable {\tt mulbos}, 
 and then submit job from there. 
 For an easy use, this compilation and job submission steps have been done in {\tt run\_ZZ.py}. 
 After the job has finished, the integrated cross section is provided in the file {\tt xs.txt}, where
 some basic information about the input parameters and integration parameters are also given. 
 Kinematic distributions are provided in the {\tt dist} folder. 
-The current version of the program cannot generate events.
 
 To get the full NLO results, one has to sum over all relevant processes (e.g. $\bar{U}U$, $\bar{D}D$, $gg$, $\gamma\gamma$, $b\bar{b}$) 
 and contributions (LO, virtual corrections, real emission corrections, ...) 
-for each distribution (or integrated cross section). See \sect{sec:cal_pol_xs} for specific instructions. 
+for each distribution (or integrated cross section). This is simply done using the script {\tt analyze\_results.py} 
+as above instructed. See \sect{sec:cal_pol_xs} for more information. 
+
+The current version of \mulbos\ is capable of calculating all polarized cross sections (including the polarization interference) 
+for the 4 diboson processes $ZZ$, $W^+W^-$, $W^+Z$, and $W^-Z$ including NLO QCD+EW corrections at proton-proton colliders. 
+Any kinematic distribution can be generated. Event generation is not yet available.
+
 %===================================================================
 \subsection{Bug reports}
 If you encounter any problems, please inform us via {\tt leducninh@gmail.com} 
@@ -299,7 +395,7 @@ or open an issue in github: \url{https://github.com/mulbos/mulbos/issues}.
 The \mulbos\ source tree contains the following subdirectories:
 \begin{itemize}
 \item {\tt driver/:} Containing the main program {\tt main.F} and a makefile template {\tt makefile.in} 
-which is used to create the final makefile (located in {\tt run\_IDp\_IDc\_polXY} as above discussed).
+which is used to create the final makefile (located in {\tt run\_IDp\_IDc\_polXY}).
 \item {\tt tools/:}
 \begin{itemize}
 \item {\tt utilities/:} Containing routines for calculating model parameters, run 
@@ -330,16 +426,18 @@ to obtain multi-gauge boson polarized amplitudes, as described in \cite{Le:2022p
 Importantly, the list of processes, contributions and their IDs are provided in the {\tt processes\_list.py} file 
 located in this folder.
 \item {\tt run\_templates/:} Run templates for all processes.
+\item {\tt analysis\_box/:} Python scripts for combining results and data analysis. 
 \item {\tt manual/:} The Latex source files of this manual.
 \end{itemize} 
 
 %===================================================================
 \section{License}
-\mulbos\ is distributed under the GNU General Public License~(GPL)
-version~3. This ensures that the source code will be available to users,
-grants them the freedom to use and modify the program and sets
-out the conditions under which it can be redistributed. More details 
-are provided in the {\tt COPYING} file shipped together with the source code.
+The GNU General Public License~(GPL) version~3 is adopted as the license of \mulbos. 
+The source code is fully available to users. 
+They also have the freedom to modify the program, keeping in mind that 
+they must be responsible for the changes they implemented. 
+Guidelines for redistribution and other details are provided 
+in the {\tt COPYING} file shipped together with the source code. 
 %%%
 \section{Credits}
 \mulbos\ contains codes taken and adapted from other open-source programs.
@@ -363,15 +461,15 @@ of linear equations needed by this reduction method are also taken from \looptoo
 The core parts of \loopints, including 2-point integrals, 3-point and 4-point scalar integrals have been implemented by us from scratch. 
 This library has been cross checked and used in many calculations \cite{Nhung:2009pm,Boudjema:2009pw,Nhung:2013jta,Campanario:2013qba,Baglio:2018rcu,Dao:2024ffg}.
 %%%
-\section{Code flow}
+\section{Code flow and calculation details}
 \label{sec:code_flow}
-After executing {\tt \textcolor{red}{python3} run\_VV.py}, a new run folder named {\tt run\_*} is 
+After executing {\tt python3 run\_VV.py} as instructed in \sect{sec:compile}, a new run folder named {\tt run\_*} is 
 created in the {\tt results\_*} directory. 
 
 Go to this run folder, one finds the main program {\tt main.F}, which reads in the input files 
 ({\tt input.dat} and {\tt cuts.dat} located in the same directory), 
 initializes important run parameters (e.g. colliding energy, model parameters) 
-and performs the phase space integration. There is a {\tt makefile} there, which links \textcolor{red}{the} 
+and performs the phase space integration. There is a {\tt makefile} there, which links the 
 main program with the needed libraries.
 
 The phase space integration, which is done via 
@@ -390,32 +488,63 @@ which are generated by {\tt BASES}.
 The main subroutine here is {\tt DifferentialCS} (located in {\tt tools/utilities/Integrand.F}) where all 
 the external momenta, PDFs, helicity amplitudes are calculated. 
 Kinematic cuts and histogram filling are done via this subroutine as well.
-%%%
+
+The most complicated part of the program is the calculation of the 
+helicity amplitudes at NLO. \mulbos\ divides the NLO calculation into several pieces: 
+LO ({\tt IDc = 1}), NLOQCD corrections ({\tt IDc} = $2, \ldots, 7$), and 
+NLOEW corrections ({\tt IDc} = $8, \ldots, 17$) as shown in Tables \ref{tab:IDs_proc_cont_WpZ}, 
+\ref{tab:IDs_proc_cont_WmZ}, \ref{tab:IDs_proc_cont_WW_U}, \ref{tab:IDs_proc_cont_WW_D}, \ref{tab:IDs_proc_cont_WW_B}, 
+\ref{tab:IDs_proc_cont_ZZ_U}, \ref{tab:IDs_proc_cont_ZZ_D}, \ref{tab:IDs_proc_cont_ZZ_B} for 
+all the three $VV$ processes. 
+
+For the $W^+W^-$ case, further NLOQCD contributions with {\tt IDc} = $18, 19$ 
+and NLOEW contributions with {\tt IDc} = $20, 21$ are added for the bottom quark induced processes 
+as shown in \ref{tab:IDs_proc_cont_WW_B}. They are the on-shell $tW$ contributions to the $WW$ pair production. 
+They are needed for the subtraction of the $tW$ contribution. More details are provided in \sect{sec:cal_xs_WW}.   
+
+Loop induced $gg$ fusion for the $W^+W^-$ and $ZZ$ cases are also provided, 
+see Tables \ref{tab:IDs_proc_cont_WW_gg_aa}, \ref{tab:IDs_proc_cont_ZZ_gg_aa} for the contribution IDs. 
+LO $\gamma\gamma$ fusion is also available for the $W^+W^-$ case as shown in \tab{tab:IDs_proc_cont_WW_gg_aa}. 
+
+Unpolarized off-shell calculations are only available at LO for implementation purpose. 
+They are labeled with {\tt IDc} = $0$. They are not needed in the computation of polarized cross sections. 
+
+The calculations of polarized cross sections are based on the double-pole approximation \cite{Stuart:1991cc,Stuart:1991xk,Aeppli:1993cb,Aeppli:1993rs,Denner:2000bj}. 
+Details of our implementation at NLO QCD+EW for all diboson processes have been described 
+in \cite{Le:2022ppa,Dao:2023kwc}. For the $W^+W^-$ process, the calculation of the 
+on-shell $tW$ contribution has been reported in \cite{Dao:2024ffg}.  
+
+
 \section{Input files and parameters}
 \label{sec:input} 
 \mulbos\ reads in input parameters through the following input files:
 \begin{itemize}
-\item {\tt run\_VV.py}: Some run parameters \textcolor{red}{(e.g. {\tt n\_stat}, {\tt i\_seed}, {\tt i\_scale\_F}, {\tt i\_scale\_R}, {\tt CALCULATION}, {\tt IDp\_range}, {\tt IDh\_range}, and {\tt isubmit}. Note: when {\tt isubmit = 0}, all selected jobs are launched simultaneously in the background; on a personal machine, limit the number of concurrent jobs to avoid CPU/RAM overload)}.
-\item {\tt input.dat.in}: Run and model parameters. \textcolor{red}{The main parameters are:}
+\item {\tt run\_VV.py}: Some run parameters (e.g. {\tt n\_stat}, {\tt i\_seed}, {\tt i\_scale\_F}, {\tt i\_scale\_R}, {\tt CALCULATION}, {\tt IDp\_range}, {\tt IDh\_range}, and {\tt isubmit}). 
+Note: when {\tt isubmit = 0}, all selected jobs are launched simultaneously in the background on the local machine. 
+Choosing {\tt isubmit = 1} will submit jobs to a cluster using Sun Grid Engine (SGE).
+\item {\tt input.dat.in}: Run and model parameters. The main parameters are:
 \begin{itemize}
-\item \textcolor{red}{{\tt PROC\_ID}, {\tt PROC\_CONT}: Process ID ({\tt IDp}) and contribution ID ({\tt IDc}).}
-\item \textcolor{red}{{\tt OUTPUT\_DIR}, {\tt HIST\_WRITEOUT}: Output folder for distributions ({\tt dist}) and histogram write-out flag ({\tt 1, 2, 3, 4}).}
-\item \textcolor{red}{{\tt POLARIZATION}, {\tt FRAME\_POLAR}: Polarization state ({\tt IDh}, see \tab{tab:IDs_polars}) and polarization reference frame ({\tt 1}: $VV$ CM frame, {\tt 2}: lab frame, {\tt 3}: partonic CM frame).}
-\item \textcolor{red}{{\tt ECM}, {\tt RANDOM\_SEED}, {\tt RANDOM\_POINTS}: Collider center-of-mass energy $\sqrt{s}$ [GeV], MC random seed, and exponent $n_{\text{stat}}$ giving $2^{n_{\text{stat}}}$ MC points per iteration.}
-\item \textcolor{red}{{\tt PDF\_SET}, {\tt PDF\_MEMBER}, {\tt PDF\_SCHEME\_EW\_DIS}: LHAPDF grid name, member index, and EW PDF counterterm scheme ({\tt true}: DIS, {\tt false}: $\overline{\text{MS}}$).}
-\item \textcolor{red}{{\tt OS\_MAP}: On-shell mapping option ({\tt 1}: default).}
-\item \textcolor{red}{{\tt SCALE\_MUF}, {\tt SCALE\_MUR}, {\tt MUF\_USER}, {\tt MUR\_USER}, {\tt MUF\_FAC}, {\tt MUR\_FAC}: Factorization/renormalization scale mode ({\tt 0}: user fixed value, {\tt 1}: default $(M_{V_1}+M_{V_2})/2$, {\tt 2}: dynamical $m_{4\ell}/2$), user scale values [GeV], and multiplicative variation factors.}
-\item \textcolor{red}{{\tt COUPLING\_GF}, {\tt WMASS}, {\tt ZMASS}, {\tt TOPMASS}, {\tt BOTMASS}, {\tt HMASS}, {\tt WWIDTH}, {\tt ZWIDTH}, {\tt TOPWIDTH}, {\tt HWIDTH}: Standard Model electroweak couplings, particle masses, and decay widths [GeV].}
+\item {\tt PROC\_ID}, {\tt PROC\_CONT}: Process ID ({\tt IDp}) and contribution ID ({\tt IDc}).
+\item {\tt OUTPUT\_DIR}, {\tt HIST\_WRITEOUT}: Output folder for distributions ({\tt dist}) and histogram write-out flag ({\tt 1, 2, 3, 4}).
+\item {\tt POLARIZATION}, {\tt FRAME\_POLAR}: Polarization state ({\tt IDh}, see \tab{tab:IDs_polars}) and polarization reference frame ({\tt 1}: $VV$ CM frame, {\tt 2}: lab frame, {\tt 3}: partonic CM frame).
+\item {\tt ECM}, {\tt RANDOM\_SEED}, {\tt RANDOM\_POINTS}: Collider center-of-mass energy $\sqrt{s}$ [GeV], MC random seed, and exponent $n_{\text{stat}}$ giving $2^{n_{\text{stat}}}$ MC points per iteration.
+\item {\tt PDF\_SET}, {\tt PDF\_MEMBER}, {\tt PDF\_SCHEME\_EW\_DIS}: LHAPDF grid name, member index, and EW PDF counterterm scheme ({\tt true}: DIS, {\tt false}: $\overline{\text{MS}}$).
+\item {\tt OS\_MAP}: On-shell mapping option ({\tt 1}: default).
+\item {\tt SCALE\_MUF}, {\tt SCALE\_MUR}, {\tt MUF\_USER}, {\tt MUR\_USER}, {\tt MUF\_FAC}, {\tt MUR\_FAC}: Factorization/renormalization scale mode ({\tt 0}: user fixed value, {\tt 1}: default $(M_{V_1}+M_{V_2})/2$, {\tt 2}: dynamical $m_{4\ell}/2$), user scale values [GeV], and multiplicative factors for scale variation.
+\item {\tt COUPLING\_GF}, {\tt WMASS}, {\tt ZMASS}, {\tt TOPMASS}, {\tt BOTMASS}, {\tt HMASS}, {\tt WWIDTH}, {\tt ZWIDTH}, \\
+{\tt TOPWIDTH}, {\tt HWIDTH}: Standard Model electroweak couplings, particle masses, and decay widths [GeV].
 \end{itemize}
-\item {\tt cuts.dat.in}: Kinematic cut parameters \textcolor{red}{(energies and masses in GeV; notation: {\tt PT} = $p_T$, {\tt PY} = $|\eta|$, {\tt DR} = $\Delta R$, {\tt MINV} = invariant mass, {\tt MT} = transverse mass). The main parameters are:}
+\item {\tt cuts.dat.in}: Kinematic cut parameters (energies and masses in GeV; notation: {\tt PT} = $p_T$, {\tt PY} = $|\eta|$, {\tt DR} = $\Delta R$, {\tt MINV} = invariant mass, {\tt MT} = transverse mass). The main parameters are:
 \begin{itemize}
-\item \textcolor{red}{{\tt RECOMB\_PY\_A\_MAX}, {\tt RECOMB\_DR\_LA}, {\tt RECOMB\_EXP}: Photon $|\eta|$ threshold, $\Delta R_{\ell\gamma}$ recombination radius, and recombination metric ({\tt 0}: $\Delta R$, {\tt 1}: $k_T$, {\tt -1}: anti-$k_T$) for dressed leptons.}
-\item \textcolor{red}{{\tt VETO\_CASE}, {\tt VETO\_PY\_J\_MAX}, {\tt VETO\_PT\_J\_MIN}: Jet-veto mode ({\tt 0}: no veto, {\tt 1}: all jets, {\tt 2}: $b$-jets only), $\eta_{\max}$, and $p_{T,\text{veto}}$.}
-\item \textcolor{red}{{\tt MINV\_4L\_MIN/MAX}, {\tt MINV\_LLij\_MIN/MAX}, {\tt MINV\_LLij\_SHIFT}: Invariant mass windows for the $4\ell$ system, dilepton pairs $\ell_i\ell_j$, and resonance-pole window $|m_{\ell_i\ell_j} - M_V| < \text{SHIFT}$.}
-\item \textcolor{red}{{\tt MT\_LL12\_MIN}, {\tt MT\_LL34\_MIN}: Minimum transverse mass cuts on dilepton systems.}
-\item \textcolor{red}{{\tt PT\_L1..4\_MIN}, {\tt PT\_LLEAD\_MIN}, {\tt PT\_LLEAD2\_MIN}, {\tt PY\_L1..4\_MAX}: Minimum $p_T$ and maximum $|\eta|$ cuts on individual and leading leptons.}
-\item \textcolor{red}{{\tt DR\_LLij\_MIN}: Minimum angular separation $\Delta R(\ell_i, \ell_j)$ between lepton pairs.}
-\item \textcolor{red}{{\tt PT\_4L\_MIN/MAX}, {\tt PT\_LLij\_MIN/MAX}, {\tt PT\_MISS\_MIN/MAX}: Transverse momentum windows for the $4\ell$ system, dilepton pairs, and missing transverse momentum (neutrinos).}
+\item {\tt RECOMB\_PY\_A\_MAX}, {\tt RECOMB\_DR\_LA}, {\tt RECOMB\_EXP}: Photon $|\eta|$ threshold, 
+$\Delta R_{\ell\gamma}$ recombination radius, and recombination scheme parameter ({\tt 0}: $\Delta R$, {\tt 1}: $k_T$, {\tt -1}: anti-$k_T$) for dressed leptons.
+\item {\tt VETO\_CASE}, {\tt VETO\_PY\_J\_MAX}, {\tt VETO\_PT\_J\_MIN}: Jet-veto mode ({\tt 0}: no veto, {\tt 1}: all jets, {\tt 2}: $b$-jets only), $\eta_{\max}$ 
+(jets must satisfy $|\eta_\text{jet}| < \eta_{\max}$ to be eligible for veto), and $p_{T,\text{veto}}$ (jets with $p_{T,\text{jet}} > p_{T,\text{veto}}$ are vetoed).
+\item {\tt MINV\_4L\_MIN/MAX}, {\tt MINV\_LLij\_MIN/MAX}, {\tt MINV\_LLij\_SHIFT}: Invariant mass windows for the $4\ell$ system, dilepton pairs $\ell_i\ell_j$, and resonance-pole window $|m_{\ell_i\ell_j} - M_V| < \text{SHIFT}$.
+\item {\tt MT\_LL12\_MIN}, {\tt MT\_LL34\_MIN}: Minimum transverse mass cuts on dilepton systems.
+\item {\tt PT\_Li\_MIN}, {\tt PT\_LLEAD\_MIN}, {\tt PT\_LLEAD2\_MIN}, {\tt PY\_Li\_MAX} (with $i=1,\ldots,4$): Minimum $p_T$ and maximum $|\eta|$ cuts on individual and leading leptons.
+\item {\tt DR\_LLij\_MIN}: Minimum angular separation $\Delta R(\ell_i, \ell_j)$ between lepton pairs.
+\item {\tt PT\_4L\_MIN/MAX}, {\tt PT\_LLij\_MIN/MAX}, {\tt PT\_MISS\_MIN/MAX}: Transverse momentum windows for the $4\ell$ system, dilepton pairs, and missing transverse momentum (neutrinos).
 \end{itemize}
 \end{itemize}
 %%%
@@ -503,7 +632,7 @@ CALCULATION = "POLAR_NLOQCDEW"
 gg_process = True
 aa_process = True
 bb_process = 2 # (choose 0 for NO bb, 1 for LO, 2 for NLO)
-IDh_range = [22,55,52,25,44]
+IDh_range = [22,55,52,25,44,-44]
 \end{verbatim}
 After all jobs are finished, one then combines the results as follows. 
 For contributions in Tables \ref{tab:IDs_proc_cont_WW_U}, \ref{tab:IDs_proc_cont_WW_D}, 
@@ -526,7 +655,7 @@ CALCULATION = "POLAR_NLOQCDEW"
 # sub-dominant contributions for POLAR calculations:
 gg_process = True
 bb_process = 2 # (choose 0 for NO bb, 1 for LO, 2 for NLO)
-IDh_range = [22,55,52,25,44]
+IDh_range = [22,55,52,25,44,-44]
 \end{verbatim}
 The $\gamma\gamma$ process contributes only to the off-shell case. 
 The NLO QCD+EW cross sections are then obtained by adding all contributions as in the $WZ$ case. 
@@ -562,12 +691,12 @@ in {\tt input.dat.in}. New dynamical scale choices can be easily added. Detailed
 %%%
 \subsection{Cuts and distributions}
 \label{sec:cut_dist}
-The present version of the program provides a long list of kinematic cut variables in {\tt \textcolor{red}{cuts.dat.in}}. Cut values can be changed there. 
+The present version of the program provides a long list of kinematic cut variables in {\tt cuts.dat.in}. Cut values can be changed there. 
 Any kinematic distributions can be generated. The list of distributions have to be specified before running the program. 
 This is done in two steps. The first step is defining the histogram template, where the distribution range and number of bins must be specified. 
-This is done in {\tt \textcolor{red}{tools/}utilities/Hist\_init\_VV.F} (with {\tt VV=WW,WZ,ZZ}). 
+This is done in {\tt tools/utilities/Hist\_init\_VV.F} (with {\tt VV=WW,WZ,ZZ}). 
 The second step is filling the histogram, which is done in \\
-{\tt \textcolor{red}{tools/}utilities/Hist\_fill\_VV.F}. 
+{\tt tools/utilities/Hist\_fill\_VV.F}. 
 \mulbos\ can generate 2D and 3D histograms. The maximal limit for each type is 200 histograms. 
 More information and instructions of how to implement a new cut or a new distribution are provided in \sect{sec:cuts} and \sect{sec:dists}.
 %%%
@@ -640,7 +769,7 @@ Note that lepton-photon recombination has not been done on {\tt vext\_jend}.
 \section{Guidelines for implementing new distributions}
 \label{sec:dists}
 To implement a new kinematic distribution of the variable {\tt X}, one first adds an entry to \\
-{\tt \textcolor{red}{tools/}utilities/Hist\_init\_VV.F} (with {\tt VV=WW,WZ,ZZ})
+{\tt tools/utilities/Hist\_init\_VV.F} (with {\tt VV=WW,WZ,ZZ})
 to initialize a histogram template. 
 The important command is:
 \begin{verbatim}
@@ -648,7 +777,7 @@ CALL XHINIT(ID,Xmin,Xmax,Nbin,'Distribution Name'),
 \end{verbatim}
 where {\tt ID} is the identification number of the histogram, {\tt Xmin} and {\tt Xmax} give the range of the histogram, 
 {\tt Nbin} is the number of bins. 
-The {\tt ID} will be used to fill the histogram in the corresponding {\tt \textcolor{red}{tools/}utilities/Hist\_fill\_VV.F}. 
+The {\tt ID} will be used to fill the histogram in the corresponding {\tt tools/utilities/Hist\_fill\_VV.F}. 
 As in the case of cuts, one must do charged lepton photon recombination before calculating the bin position for 
 filling the histogram via the command:
 \begin{verbatim}
@@ -658,8 +787,8 @@ where {\tt X} is the value of the kinematic variable calculated at the current p
 calculated, and then the {\tt weight} is added to the bin. 
 
 The current list of implemented histograms is available in {\tt Hist\_init\_VV.F}. This list here (in the order of increasing {\tt ID}) 
-corresponds to the list of filenames {\tt distXXX} in the histogram folder {\tt \textcolor{red}{dist/}}, where {\tt XXX} is a number (starting from 401). 
-This name convention is set in {\tt \textcolor{red}{tools/}utilities/KinDistSetup.F90}. \mulbos\ can generate 2D and 3D histograms. The maximal limit for each type is 200 histograms. 
+corresponds to the list of filenames {\tt distXXX} in the histogram folder {\tt dist/}, where {\tt XXX} is a number (starting from 401). 
+This name convention is set in {\tt tools/utilities/KinDistSetup.F90}. \mulbos\ can generate 2D and 3D histograms. The maximal limit for each type is 200 histograms. 
 %%%
 \section{Guidelines for implementing new dynamical scales}
 \label{sec:scales}
@@ -670,7 +799,7 @@ Alternatively, setting {\tt SCALE\_MUF = k} and {\tt SCALE\_MUR = k} with $k>1$ 
 $k$ is the scale ID. 
 At the current version only one dynamical scale of $\mu_F = \mu_R = m_{4l}/2$ is implemented. 
 This can be used with the setting of $k=2$.  
-If one wishes to implement a new dynamical scale, this can be easily done in {\tt \textcolor{red}{tools/}utilities/GetScales.F90} by 
+If one wishes to implement a new dynamical scale, this can be easily done in {\tt tools/utilities/GetScales.F90} by 
 following the example case of $k=2$ ($k$ is the {\tt scale\_ID} in {\tt GetScales.F90}). 
 One must give this new dynamical scale a new ID (greater than 2), which will then be used in the {\tt input.dat.in} to choose 
 the new scale. Before using the new scale, one must run {\tt make clean} and {\tt make} in {\tt tools/utilities} to update the {\tt utilities} library. 
@@ -974,7 +1103,11 @@ IDp & IDc & Name & Correction Type & Polarized \\
 11 & 17 & {\tt BbarBZZgam-fin-decayZ1} & NLOEW & Yes\\
 \hline
 \end{tabular}
-\caption{\small ID numbers for the bottom-quark induced $ZZ$ processes $pp(B) \to e^+e^-\mu^+\mu^-$. \textcolor{red}{Note that in {\tt processes\_list.py}, contributions {\tt IDc = 1..7, 9..17} reuse the down-type quark amplitudes {\tt ppZZ/DbarDZZ-*}, while {\tt IDc = 0} and {\tt IDc = 8} use dedicated {\tt ppZZ/BbarBZZ-*} folders.}}
+\caption{\small ID numbers for the bottom-quark induced $ZZ$ processes $pp(B) \to e^+e^-\mu^+\mu^-$. 
+Note that in {\tt processes\_list.py}, contributions {\tt IDc = 1..7, 9..17} are replaced by the down-type quark amplitudes {\tt ppZZ/DbarDZZ-*} 
+as they are identical to the corresponding bottom amplitudes (the bottom mass is neglected), 
+while {\tt IDc = 0} and {\tt IDc = 8} use dedicated {\tt ppZZ/BbarBZZ-*} folders. 
+The {\tt IDc = 8} depends on $m_t$, hence cannot be replaced by the corresponding $d$ amplitudes.}
 \label{tab:IDs_proc_cont_ZZ_B}
 \end{center}
 \end{table}
@@ -1104,35 +1237,4 @@ PDFs are included. Calculation of polarized cross sections can be performed.
 \bibliography{MulBos}
 \end{document}
 
-%%%%%%%%%%%%%%%%%%
-% other things:
-%%%%%%%%%%%%%%%%%%
-%%%
-\section{Regularization for IR divergences}
-To calculate NLO corrections (either QCD or EW), one must use a regularization method to deal 
-with IR divergences. For NLO QCD, one can use either mass regularization or dimensional regularization. 
-For NLO EW, mass regularization has been fully implemented. 
-Dimensional regularization has been largely implemented, but there are still some missing corrections (e.g. I-operator for the $V$ decays). 
-The default choice is therefore mass regularization, which is set via {\tt lMassReg = .true.} in {\tt global\_vars.F90}. 
 
-\section{Off-shell contribution}
-Off-shell contribution can be made small by imposing kinematic cuts targeting 
-the double-resonance region. However, there can be some phase-space regions 
-where off-shell effects are significant (being around $10\%$). 
-These effects can be neglected in the first approximation. 
-For precise measurements, they must be taken into account though.   
-
-Off-shell contribution is 
-the difference between the full off-shell and the unpolarized DPA cross sections, 
-which should be calculated at the same perturbative order. 
-The unpolarized DPA results (denoted as $44$ in \tab{tab:IDs_polars}) 
-are provided by \mulbos\ at NLOQCDEW for quark-induced processes and at LO for 
-the gluon-gluon and photon-photon processes. Only a few LO off-shell processes 
-(denoted by keyword {\tt full} in 
-Tables~\ref{tab:IDs_proc_cont_WpZ},\ref{tab:IDs_proc_cont_WmZ},\ref{tab:IDs_proc_cont_WW_U},\ref{tab:IDs_proc_cont_WW_D}...) 
-are provided in our program. The NLOQCD results for the full off-shell 
-processes can be obtained using e.g. \vbfnlo\ or \madgraph, while NLOEW corrections via e.g. 
-\madgraph.   
-
-%\section{Collaborations}
-%Ideas for collaborations are welcome !

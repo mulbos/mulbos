@@ -80,7 +80,6 @@ module global_vars
       logical lcheck_IR_limits ! to check the IR limits of the subtraction terms
       integer Ncall_IR_limits ! number of phase-space points for the IR-limit check
       logical lCuts ! to control the physical kinematic cuts
-      logical lFill_Hist ! to control the filling of histograms
       
 !!![technical cuts
 ! normalized 4-point Gram determinant cut: possible values 1D-4, 1D-5 (default), 1D-6
@@ -150,7 +149,6 @@ contains
      lDiBoson = .false.
      lTriBoson = .false.
      lCuts = .true.
-     lFill_Hist = .true.
      lcheck_IR_limits = .false. ! default: false
      Ncall_IR_limits = 10000000 ! number of phase space points for IR-limit check
 
@@ -428,15 +426,6 @@ contains
       else
        lPDF_SCHEME_DIS = .false.
       endif
-
-      if (.not.lNLO_FIN) then
-       lcheck_IR_limits = .false.
-      endif
-
-     if (lcheck_IR_limits) then
-      lCuts = .false.
-      lFill_Hist = .false.
-     endif
             
       ! Alpha_Gmu = 1 (recommended), Alpha(MZ) = 2, Alpha(0) = 3
       input_scheme = 1
@@ -488,6 +477,15 @@ contains
         print*,"Invalid dist_case: dist_case =", dist_case
         stop
       ENDIF
+
+      if (.not.lNLO_FIN) then
+       lcheck_IR_limits = .false.
+      endif
+
+     if (lcheck_IR_limits) then
+      lCuts = .false.
+      lHist_Fill = .false.
+     endif
 
       lscaleF_dyn = .false.
       lscaleR_dyn = .false.

@@ -8,7 +8,8 @@ from glob import glob
 def run():
     n_stat = 15 # number of random points is 2**(n_stat)
 
-    i_seed = 1 # choose a random seed for MC sampling
+    #seed_range = [1,2,3] # choose random seeds for MC sampling
+    seed_range = [1]
 
     # for scale-uncertainty calculation,
     # choose factorization and renormalization scale factors,
@@ -26,8 +27,8 @@ def run():
     recompile_proc = 0
 
     # choose an output diretory name:
-    postfix=''
-    output_dir='results_'+str(n_stat)+postfix
+    postfix='_Wp'
+    output_dir='results_'+CALCULATION+'_'+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
 
@@ -52,7 +53,7 @@ def run():
         IDc_range = IDc_range_OffShell
 
     # polarizations:
-    IDh_range = [22,55,52,25,44]
+    IDh_range = [22,55,52,25,44,-44]
     #IDh_range = [22]
     if (IDc_range == IDc_range_OffShell):
         IDh_range = [44] # only unpolarized cross section available
@@ -63,16 +64,28 @@ def run():
        # re-calculate n_stat depending on IDc
     # more input parameters in the directory cards/
 
+###[submit jobs
+    job_count = 0
     for IDp in IDp_range:
+
+# checking a specific contribution:
+#        IDc_range = [6]
+
         for IDc in IDc_range:
             for IDh in IDh_range:
-                submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                for i_seed in seed_range:
+                    submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
+                    job_count += 1
+
+    print(f"Total jobs submitted: {job_count}")
+###]submit jobs
+
 
 ##############################################################
-### Location of MulBos:
+### Location of MulBos home directory:
 home_mulbos='/hdd1/ldninh/hahn/working/MulBos_public/github/MulBos'
 
-### Location of LHAPDF:
+### Location of LHAPDF installation directory:
 LHAPDF = "/home/ldninh/codes_hep/lib/lhapdf-6.5.6"
 
 home=os.getcwd()
