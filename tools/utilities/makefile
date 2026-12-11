@@ -27,7 +27,7 @@ SRCSF2 = xsection.F Integrand.F print_info.F model_sm.F ps_tools.F GetPdfs.F OSm
          RenConst.F softphoton_sub.F FuncDPcoll_had.F FuncDPsing_fin_rad.F FuncDPsing_fin_ind.F GetPolarVec.F softphoton_sub_Z.F\
          softphoton_sub_W.F OSmap_VV_2to5_decayV2.F OSmap_VV_2to5_decayV1.F FuncDPsing_decayZ.F FuncDPsing_decayW.F Hist_init_WZ.F\
          Hist_init_WW.F Hist_init_ZZ.F Hist_fill_WZ.F Hist_fill_WW.F Hist_fill_ZZ.F OSmap_TW_2to5.F OSmap_VV_2to6.F OSmap_VVV_2to6.F\
-         Hist_fill_WWW.F Hist_init_WWW.F
+         Hist_fill_WWW.F Hist_init_WWW.F check_IR_limits.F
 #ps_2to4_WZlep.F
 INC2 = model.h
 

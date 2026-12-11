@@ -13,6 +13,7 @@
 mulbos
 timestamp
 ./working_ninh/
+./my_working/
 ./tools/loops/LoopInts/build/
 ./processes/__pycache__
 *.tar.gz

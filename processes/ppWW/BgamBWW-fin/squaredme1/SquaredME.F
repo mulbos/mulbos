@@ -110,18 +110,19 @@ c          print*,"hel 5678", Hel5, Hel6, Hel7, Hel8, ampW, ampZ
      &  /((S34 - CMWsq)*(S56 - CMWsq))
 
         Ctree1(1) = Ctree1(1) + temp
-        if (lPOLAR_INTERF) amp_VV2(Hel3,Hel4) = temp
         if (lPOLAR_INTERF) amp_VV1(Hel3,Hel4) = temp
 
         enddo
         enddo
 c#endif
 ***]for qq->W+V*Br(W+)*Br(V)
+! for the case i = j (diagonal terms):
        amp1(1) = Ctree1(1)
         if (lPOLAR_INTERF) amp_VV2 = amp_VV1
 !!!]amp_i
 
 !!![amp_j
+! off-diagonal terms
 	if ( j .ne. i ) then
 	Hel1 = j ! photon 1
 c	Ctree(1) = 0
@@ -150,6 +151,7 @@ c          print*,"hel 5678", Hel5, Hel6, Hel7, Hel8, ampW, ampZ
      &  /((S34 - CMWsq)*(S56 - CMWsq))
 
         Ctree1(1) = Ctree1(1) + temp
+        if (lPOLAR_INTERF) amp_VV2(Hel3,Hel4) = temp
 
         enddo
         enddo
@@ -162,7 +164,7 @@ c#endif
           call get_amp2_hel_VV_cmplx(amp_VV1(-1,-1), amp_VV2(-1,-1), amp2_qqll_c)
           result(1) = result(1) + amp2_qqll_c
         else
-          result(1) = result(1) + P1sumup(amp1(1), Ctree1)
+          result(1) = result(1) + DCONJG(amp1(1))*Ctree1(1)
         endif
 	enddo
 ***]sum over quark helicities
@@ -181,19 +183,4 @@ c#endif
 	end
 
 
-************************************************************************
 
-	double precision function P1sumup(CCloop, CCtree)
-	implicit none
-
-#include "vars.h"
-
-	double complex CCloop(1), CCtree(1)
-	double complex m
-
-	P1sumup = 0
-
-	m = 0
-	m = m + CCloop(1)*1
-	P1sumup = P1sumup + DBLE(DCONJG(CCtree(1))*m)
-	end

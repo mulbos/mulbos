@@ -192,6 +192,15 @@ c100	format("|# ", A, "=", F10.4, SP, F10.4, " I")
        call clearcache
       endif
 
+***[check the IR singular limits INT
+      if (lcheck_IR_limits) then
+       print*,"BEGIN check IR limits"
+       call check_IR_limits(ndim)
+       print*,"END check IR limits"
+       return
+      endif
+***]check the IR singular limits INT
+
 ! phase space integration
       call BASES2(ndim, result, error)
 
@@ -2357,6 +2366,6 @@ ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
           endif
         enddo
       enddo
-      cres = DCONJG(a2_all)*a1_all - DCONJG(a2_TT)*a1_TT
-     &     - DCONJG(a2_LL)*a1_LL - DCONJG(a2_TL)*a1_TL - DCONJG(a2_LT)*a1_LT
+      cres = DCONJG(a1_all)*a2_all - DCONJG(a1_TT)*a2_TT
+     &     - DCONJG(a1_LL)*a2_LL - DCONJG(a1_TL)*a2_TL - DCONJG(a1_LT)*a2_LT
       end subroutine get_amp2_hel_VV_cmplx

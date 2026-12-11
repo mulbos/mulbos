@@ -422,6 +422,9 @@ Kinematic cuts and histogram filling are done via this subroutine as well.
 \section{Checks}
 Extensive checks for all components have been done by consistency checks (e.g. UV and IR finiteness) 
 as well as comparing with external programs (\vbfnlo, \sherpa\ \cite{Hoppe:2023uux}, \mocanlo\ \cite{Denner:2026phn}). 
+
+To turn on the IR limit checks for the implementation of the dipole-subtraction method, set {\tt lcheck\_IR\_limits = .true.} 
+in {\tt tools/utilities/global\_vars.F90}, then do {\tt make clean} and {\tt make} to recompile the library {\tt utilities}.
 %------------------------------------------------------------------------
 %================= Section ==============================================
 %------------------------------------------------------------------------

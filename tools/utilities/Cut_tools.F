@@ -19,10 +19,10 @@ c#include "xsection.h"
 	double precision x1, x2
 	double precision rext(proc_nlegs,4), fext(proc_nlegs,4)
 
-c        double precision qext(4,proc_nlegs)
-c	double precision pt(3:6), py(3:6), phi(3:6)
-c        double precision pTW, pTZ, MinvW, MinvZ, cos_theta_W, cos_theta_Z
-c        double precision pW(4), pZ(4), pTW2, pTZ2, ppW, ppZ, ppW2, ppZ2
+! for things like: check_IR_limits, etc
+      if (.not.lCuts) then
+       return
+      endif
 
 	do j = 1,4 
 	 do i = 1,proc_nlegs
