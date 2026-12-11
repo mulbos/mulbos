@@ -31,7 +31,7 @@ def run():
     recompile_proc = 1
 
     # choose an output diretory name:
-    postfix='_bugEW_qgam_IR_limits'
+    postfix=''
     output_dir='results_'+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
@@ -55,7 +55,7 @@ def run():
     # more input parameters in the directory cards/
 
 # checking a specific process:
-    IDp_range = [6,3,4]
+    IDp_range = [6]
 
 ###[submit jobs
     job_count = 0
@@ -65,7 +65,7 @@ def run():
         IDc_range = IDc_range_all[i_process]
 
 # checking a specific contribution:
-        IDc_range = [12,13,11] # Bbargam
+        IDc_range = [12] # Bbargam
 
         for IDc in IDc_range:
             for IDh in IDh_range:

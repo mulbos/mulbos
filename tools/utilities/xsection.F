@@ -1026,7 +1026,7 @@ C Output: return new Gij with the amp multiplied, or set Gij = 0
 
 	double precision qext(proc_nlegs,4) ! important, array has to exactly match with FillHIS routines
 	double complex epsp(-1:1,4), epspc(-1:1,4) ! polarization vectors
-	double complex ctemp, amp(2)
+	double complex ctemp, amp(2), eps_qq
 	integer flags ! for the reduced aa amplitude
 	double precision Hij, fac1, fac2
 	double precision tpp(4) ! exact momenta in the partonic CMS
@@ -1233,21 +1233,25 @@ c        print*,"qext =",qext ! Ninh check
          endif
 	call P1SquaredME(amp, tp, flags)
 
-         ctemp = ctemp + amp(1)*
-     &   (tqq(1)*epsp(i1,1) - tqq(2)*epsp(i1,2) 
+	eps_qq = (tqq(1)*epsp(i1,1) - tqq(2)*epsp(i1,2) 
      &   - tqq(3)*epsp(i1,3) - tqq(4)*epsp(i1,4))*
      &   (tqq(1)*epspc(j1,1) - tqq(2)*epspc(j1,2) 
      &   - tqq(3)*epspc(j1,3) - tqq(4)*epspc(j1,4))
+
+! note: amp(1) and eps_qq are complex for the off-diagonal terms (12, 21).
+! the imaginary part of amp(1) flips sign between 12 and 21, and same for eps_qq.
+! these sign flippings lead to a cancellation of the imaginary part in the final sum.
+! However, the imaginary part of amp(1) and of eps_qq contribute to the final sum.
+! There is a full correlation between the imaginary parts of amp(1) and eps_qq.
+! See eq. (5.8) of Dittmaier arxiv:0802.1405
+
+        ctemp = ctemp + amp(1)*eps_qq
+
 	 enddo
 	enddo
 !!!](non-)diagonal term
 
         Hij = Hij + DBLE(ctemp)*fac1*fac2
-
-c	if (abs(Hij).gt.0d0) then
-c	print*,'Amp Hij =', Hij
-c	stop
-c	endif
 
         Gij = Hij
        IF (lscaleFR_dyn) then ! dynamical scales
