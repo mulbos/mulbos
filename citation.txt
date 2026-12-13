@@ -1,0 +1,13 @@
+ If you use this program for publication, please cite the following references:
+ ----------------------------
+ This program: 
+ MulBos: A Monte Carlo program for polarized multiboson production processes at the LHC, 
+ Thi Nhung Dao, Trung Tin Huynh, Duc Ninh Le, Van Cuong Le, arXiv:2612.xxxxx (2026)
+ ----------------------------
+ References for external modules:
+ Monte_Carlo_Integrator: BASES, Comput.Phys.Commun. 88 (1995) 309
+ Phase_space_helper: VBFNLO, Eur.Phys.J.C 84 (2024) 1003
+ Amplitude_generator_1: FeynArts, Comput.Phys.Commun. 140 (2001) 418
+ Amplitude_generator_2: FormCalc, Comput.Phys.Commun. 118 (1999) 153
+ Loop_integral_helper (for NLO calculation): LoopTools, Comput.Phys.Commun. 118 (1999) 153
+

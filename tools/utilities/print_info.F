@@ -7,7 +7,7 @@
 	print*, "============================"
 	print*, "Reference information:"
 	print*, "----------------------------"
-	print*, "This_program: MulBos, Duc Ninh Le, et al, to be published"
+	print*, "This_program: MulBos, Duc Ninh Le, et al, arXiv:2612.xxxxx"
 	print*, "----------------------------"
 	print*, "Reference for external modules:"
 	print*, "Monte_Carlo_Integrator: BASES, Comput.Phys.Commun. 88 (1995) 309"
@@ -15,7 +15,7 @@
 	print*, "Amplitude_generator_1: FeynArts, Comput.Phys.Commun. 140 (2001) 418"
 	print*, "Amplitude_generator_2: FormCalc, Comput.Phys.Commun. 118 (1999) 153"
 	if (lVIRT.or.lGLUGLU) then
-	print*, "Loop_integral_main: LoopInts, Duc Ninh Le, et al, to be published"
+	!print*, "Loop_integral_main: LoopInts, Duc Ninh Le, et al, to be published"
 	print*, "Loop_integral_helper: LoopTools, Comput.Phys.Commun. 118 (1999) 153"
 	endif
 	print*, "============================"
