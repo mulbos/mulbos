@@ -23,7 +23,11 @@ c#define SCALAR_COLL_QUAD
 
 #ifdef QUADPREC
 
+#ifdef __GFORTRAN__
+#define QPREC(x) REAL(x, 16)
+#else
 #define QPREC(x) QEXT(x)
+#endif
 
 #define YPDefault DefaultQP
 #define YPSetPrec SetPrecQP

@@ -29,15 +29,17 @@ MUR_USER = 100d0 ! user defined factorization scale, if SCALE_MUR is set to 0
 MUF_FAC = MUF_FAC_INPUT ! scale factor for mu_F (not mu^2)
 MUR_FAC = MUR_FAC_INPUT ! scale factor for mu_R (not mu^2)
 
-PDF_SCHEME_EW_DIS = true ! true/false, default is true, option for PDF EW counterterm, only for NLOEW
+!PDF_SCHEME_EW_DIS = true ! true/false, default is true, option for PDF EW counterterm, only for NLOEW
+PDF_SCHEME_EW_DIS = .true.
+
 
 COUPLING_GF = 1.16637D-5 ! Fermi constant
 WMASS = 80.385D0 ! W mass
 ZMASS = 91.1876D0 ! Z mass
 TOPMASS = 173.0D0 ! top-quark mass
-BOTMASS = 4.7D0 ! bottom-quark mass for gg fusion
 HMASS = 125D0 ! Higgs mass
 WWIDTH = 2.085D0 ! W width
 ZWIDTH = 2.4952D0 ! Z width
-TOPWIDTH = 1.42D0 ! top width
-HWIDTH = 0.0041D0 ! Higgs width
+BOTMASS = 0D0
+TOPWIDTH = 0D0
+HWIDTH = 0d0

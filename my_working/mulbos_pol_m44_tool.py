@@ -3,23 +3,28 @@
 Unified MulBos Polarization Interference (pol = -44) Runner & Report Generator.
 
 Supports:
-  1. Reading an existing indirect dataset directory A (44, 22, 25, 52, 55) —
+1. Reading an existing indirect dataset directory A (44, 22, 25, 52, 55) —
      automatically handles both multi-seed (A/seed1..seedN/run_*) and flat (A/run_*) layouts.
-  2. Optionally running direct pol = -44 jobs into directory B (--run) on up to N cores,
+2. Optionally running direct pol = -44 jobs into directory B (--run) on up to N cores,
      copying and synchronizing input.dat & cuts.dat from A.
-  3. Reading directory A and directory B and generating a unified Markdown comparison report
+3. Reading directory A and directory B and generating a unified Markdown comparison report
      in the standard A(B) [fb] format (Summary by IDp + Total, and Detailed per (IDp, IDc)).
+4. Filtering by specific seed(s) (--seeds 1 or --seeds 1,2) or combining all seeds (--seeds all).
 
 Examples:
-  # Report only (using existing A and B):
-  python3 mulbos_pol_m44_tool.py \\
-      --dir-a /home/cuonglevan/data/MulBos_complex/results_backup/data_WW_bottom_YesVeto/scale1 \\
-      --dir-b /home/cuonglevan/mulbos/my_working/WW_cometa_m44 \\
+  # Report combining all seeds (default):
+  python3 mulbos_pol_m44_tool.py \
+      --dir-a /home/cuonglevan/data/MulBos_complex/results_backup/data_WW_bottom_YesVeto/scale1 \
+      --dir-b /home/cuonglevan/mulbos/my_working/WW_cometa_m44 \
       --out /mnt/c/Users/Cuong/OneDrive/Desktop/Cuongworking/ww_cometa_pol_m44_comparison.md
 
+  # Report using ONLY seed 1:
+  python3 mulbos_pol_m44_tool.py \
+      --dir-a /path/to/A --dir-b /path/to/B --out /path/to/report_seed1.md --seeds 1
+
   # Run pol=-44 into B (6 cores, n_stat=16) and generate report:
-  python3 mulbos_pol_m44_tool.py \\
-      --dir-a /path/to/A --dir-b /path/to/B --out /path/to/report.md \\
+  python3 mulbos_pol_m44_tool.py \
+      --dir-a /path/to/A --dir-b /path/to/B --out /path/to/report.md \
       --run --cores 6 --nstat 16 --sync-old-cuts --dis false
 """
 import argparse
@@ -105,11 +110,12 @@ def fmt_ab(val, err):
     return f"{round(val / scale) * scale:.0f}({e_digit * scale:.0f})"
 
 
-def scan_run_dirs(base_dir):
+def scan_run_dirs(base_dir, filter_seeds=None):
     """
     Scan base_dir for run_{IDp}_{IDc}_pol{P}_seed{S}_scale{Sc} directories.
     Supports both multi-seed (base_dir/seed*/run_*) and flat (base_dir/run_*) layouts.
-    Returns (records_list, seed_dirs_found).
+    If filter_seeds is provided (set of ints), only matching seeds are returned.
+    Returns (records_list, detected_seed_numbers_sorted).
     Each record: (idp, idc, pol, seed, scale, full_path).
     """
     records = []
@@ -117,26 +123,30 @@ def scan_run_dirs(base_dir):
         return records, []
     entries = os.listdir(base_dir)
     seed_dirs = sorted([d for d in entries if re.match(r"^seed\d+$", d)], key=lambda x: int(x[4:]))
+    if filter_seeds is not None and seed_dirs:
+        seed_dirs = [d for d in seed_dirs if int(d[4:]) in filter_seeds]
+
     search_roots = [os.path.join(base_dir, sd) for sd in seed_dirs] if seed_dirs else [base_dir]
+    detected_seeds = set()
     for root in search_roots:
         for entry in os.listdir(root):
             m = DIR_RE.match(entry)
             if not m:
                 continue
             idp, idc, pol, seed, scale = map(int, m.groups())
+            if filter_seeds is not None and seed not in filter_seeds:
+                continue
+            detected_seeds.add(seed)
             records.append((idp, idc, pol, seed, scale, os.path.join(root, entry)))
-    return records, seed_dirs
+    return records, sorted(detected_seeds)
 
 
 def sync_cuts_text(cuts_txt):
     """Synchronize legacy cuts.dat keys to current MulBos defaults without altering physics."""
-    # Map MINV_Z_SHIFT -> MINV_LL12_SHIFT / MINV_LL34_SHIFT
     m_z = re.search(r"^MINV_Z_SHIFT\s*=\s*(\S+)", cuts_txt, flags=re.MULTILINE)
     z_shift = m_z.group(1) if m_z else "13D10"
-    # Map MT_W_MIN -> MT_LL12_MIN
     m_mt = re.search(r"^MT_W_MIN\s*=\s*(\S+)", cuts_txt, flags=re.MULTILINE)
     mt_w = m_mt.group(1) if m_mt else "0D0"
-    # Detect jet veto presence
     has_veto = bool(re.search(r"^VETO_PT_J_MIN\s*=", cuts_txt, flags=re.MULTILINE))
     veto_case = "1" if has_veto else "0"
 
@@ -175,7 +185,7 @@ def sync_input_text(inp_txt, nstat, dis_flag, pol=-44, idp=None, idc=None):
     return inp_txt
 
 
-def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_idps, target_idcs):
+def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_idps, target_idcs, target_seed=1):
     """Run missing indirect channels (44,22,25,52,55) into dir_a using template input/cuts from dir_a."""
     sys.path.insert(0, os.path.join(HOME_MULBOS, "processes"))
     import processes_list
@@ -188,7 +198,7 @@ def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_id
     template_dir = records_a[0][5]
     existing = set()
     for idp, idc, pol, seed, scale, path in records_a:
-        if parse_xs_dir(path) is not None:
+        if seed == target_seed and parse_xs_dir(path) is not None:
             existing.add((idp, idc, pol))
 
     jobs = []
@@ -199,10 +209,10 @@ def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_id
                     jobs.append((idp, idc, pol))
 
     if not jobs:
-        print("All requested indirect channels already exist in --dir-a.")
+        print(f"All requested indirect channels (seed={target_seed}) already exist in --dir-a.")
         return
 
-    print(f"Running {len(jobs)} missing indirect jobs into {dir_a} on max {cores} cores...", flush=True)
+    print(f"Running {len(jobs)} missing indirect jobs (seed={target_seed}) into {dir_a} on max {cores} cores...", flush=True)
     tpl_inp = open(os.path.join(template_dir, "input.dat")).read()
     tpl_cuts = open(os.path.join(template_dir, "cuts.dat")).read()
     if sync_old_cuts:
@@ -211,7 +221,7 @@ def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_id
     def run_one(job):
         idp, idc, pol = job
         proc = proce[idp][idc]
-        run_dir = os.path.join(dir_a, f"run_{idp}_{idc}_pol{pol}_seed1_scale1")
+        run_dir = os.path.join(dir_a, f"run_{idp}_{idc}_pol{pol}_seed{target_seed}_scale1")
         os.makedirs(os.path.join(run_dir, "dist"), exist_ok=True)
         mk = open(os.path.join(HOME_MULBOS, "driver", "makefile.in")).read()
         mk = (
@@ -243,20 +253,20 @@ def run_missing_indirect(dir_a, cores, nstat, dis_flag, sync_old_cuts, target_id
                 print(f"  [IND {done:3d}/{len(jobs)}] ({idp},{idc:2d}) pol={pol} {res[0]:+.4e} +- {res[1]:.2e} fb [{dt:.1f}s]", flush=True)
 
 
-def run_pol_m44(dir_a, dir_b, cores, nstat, dis_flag, sync_old_cuts, filter_idps, filter_idcs, skip_existing=False):
-    """Run pol = -44 jobs into dir_b using input.dat & cuts.dat from dir_a (pol=44, seed1)."""
+def run_pol_m44(dir_a, dir_b, cores, nstat, dis_flag, sync_old_cuts, filter_idps, filter_idcs, filter_seeds=None, skip_existing=False):
+    """Run pol = -44 jobs into dir_b using input.dat & cuts.dat from dir_a (pol=44)."""
     sys.path.insert(0, os.path.join(HOME_MULBOS, "processes"))
     import processes_list
     proce = processes_list.process
 
-    records_a, _ = scan_run_dirs(dir_a)
+    records_a, _ = scan_run_dirs(dir_a, filter_seeds=filter_seeds)
     existing_b = set()
     if skip_existing:
-        for idp, idc, pol, seed, scale, path in scan_run_dirs(dir_b)[0]:
+        for idp, idc, pol, seed, scale, path in scan_run_dirs(dir_b, filter_seeds=filter_seeds)[0]:
             if pol == -44 and parse_xs_dir(path) is not None:
                 existing_b.add((idp, idc))
 
-    # Pick reference pol=44 directory (prefer lowest seed) for each (idp, idc)
+    # Pick reference pol=44 directory (prefer lowest matching seed) for each (idp, idc)
     ref_map = {}
     for idp, idc, pol, seed, scale, path in sorted(records_a, key=lambda x: x[3]):
         if pol != 44:
@@ -324,10 +334,20 @@ def run_pol_m44(dir_a, dir_b, cores, nstat, dis_flag, sync_old_cuts, filter_idps
                 print(f"  [{done:2d}/{len(tasks)}] ({idp},{idc:2d}) {res[0]:+.4e} +- {res[1]:.2e} fb [{dt:.1f}s]", flush=True)
 
 
-def generate_report(dir_a, dir_b, out_md, title, filter_idps, filter_idcs):
+def format_seed_desc(seeds_found, filter_seeds):
+    if not seeds_found:
+        return "không tìm thấy seed"
+    if len(seeds_found) == 1:
+        return f"1 seed (`seed{seeds_found[0]}`)"
+    seed_list_str = ", ".join(map(str, seeds_found))
+    mode_tag = "filtered" if filter_seeds is not None else "all"
+    return f"{len(seeds_found)} seeds (`[{seed_list_str}]`, {mode_tag}, inverse-variance weighted)"
+
+
+def generate_report(dir_a, dir_b, out_md, title, filter_idps, filter_idcs, filter_seeds=None):
     """Read A (indirect) and B (direct pol=-44) and write unified Markdown report."""
-    records_a, seeds_a = scan_run_dirs(dir_a)
-    records_b, seeds_b = scan_run_dirs(dir_b)
+    records_a, seeds_a = scan_run_dirs(dir_a, filter_seeds=filter_seeds)
+    records_b, seeds_b = scan_run_dirs(dir_b, filter_seeds=filter_seeds)
 
     # Group A: data_a[(idp, idc)][pol] = [(v, e), ...]
     data_a = defaultdict(lambda: defaultdict(list))
@@ -397,13 +417,13 @@ def generate_report(dir_a, dir_b, out_md, title, filter_idps, filter_idcs):
             p_str = "N/A"
         return ps, (sv, se), d_str, pct_str, p_str
 
-    seed_desc_a = f"{len(seeds_a)} seeds (`{seeds_a[0]}..{seeds_a[-1]}`)" if seeds_a else "1 seed (flat)"
-    seed_desc_b = f"{len(seeds_b)} seeds (`{seeds_b[0]}..{seeds_b[-1]}`)" if seeds_b else "flat"
+    seed_desc_a = format_seed_desc(seeds_a, filter_seeds)
+    seed_desc_b = format_seed_desc(seeds_b, filter_seeds)
     hdr = title or f"So sánh Giao thoa Phân cực `pol = -44` (`IDp = {', '.join(map(str, idps))}`)"
 
     lines = []
     lines.append(f"# {hdr}\n")
-    lines.append(f"- **Thư mục A (gián tiếp `44, 22, 25, 52, 55`)**: `{dir_a}` ({seed_desc_a}, inverse-variance weighted).")
+    lines.append(f"- **Thư mục A (gián tiếp `44, 22, 25, 52, 55`)**: `{dir_a}` ({seed_desc_a}).")
     lines.append(f"- **Thư mục B (trực tiếp `pol = -44`)**: `{dir_b}` ({seed_desc_b}).\n")
 
     lines.append("## 1. Tổng hợp theo từng `IDp` và Toàn kênh [đơn vị: fb]")
@@ -447,6 +467,7 @@ def generate_report(dir_a, dir_b, out_md, title, filter_idps, filter_idcs):
             f"`{fmt_ab(sv, se)}` | {d_str} | {pct_str} | {p_str} |"
         )
 
+    os.makedirs(os.path.dirname(os.path.abspath(out_md)), exist_ok=True)
     with open(out_md, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"Report written to {out_md} ({len(sorted_keys)} channels across IDp={idps})")
@@ -456,12 +477,19 @@ def parse_int_list(s):
     return set(int(x.strip()) for x in s.split(",") if x.strip()) if s else None
 
 
+def parse_seed_filter(s):
+    if not s or s.strip().lower() == "all":
+        return None
+    return set(int(x.strip()) for x in s.split(",") if x.strip())
+
+
 def main():
     ap = argparse.ArgumentParser(description="Unified MulBos pol=-44 runner & comparison report generator.")
     ap.add_argument("--dir-a", required=True, help="Directory A with indirect data (44, 22, 25, 52, 55).")
     ap.add_argument("--dir-b", required=True, help="Directory B with direct pol=-44 data (existing or target for --run).")
     ap.add_argument("--out", required=True, help="Output Markdown report path.")
     ap.add_argument("--title", default=None, help="Custom report title.")
+    ap.add_argument("--seeds", default="all", help="Seed filter: 'all' (default, combine all seeds), single seed (e.g. '1'), or comma-separated list (e.g. '1,2').")
     ap.add_argument("--run", action="store_true", help="Run pol=-44 jobs into --dir-b before generating report.")
     ap.add_argument("--run-missing-indirect", action="store_true", help="Run missing indirect (44,22,25,52,55) jobs into --dir-a for --idps/--idcs.")
     ap.add_argument("--skip-existing", action="store_true", help="Skip channels that already have valid xs.txt in --dir-b.")
@@ -475,16 +503,18 @@ def main():
 
     filter_idps = parse_int_list(args.idps)
     filter_idcs = parse_int_list(args.idcs)
+    filter_seeds = parse_seed_filter(args.seeds)
 
     if args.run_missing_indirect:
         if not filter_idps or not filter_idcs:
             ap.error("--run-missing-indirect requires --idps and --idcs")
-        run_missing_indirect(args.dir_a, args.cores, args.nstat, args.dis == "true", args.sync_old_cuts, filter_idps, filter_idcs)
+        target_seed = min(filter_seeds) if filter_seeds else 1
+        run_missing_indirect(args.dir_a, args.cores, args.nstat, args.dis == "true", args.sync_old_cuts, filter_idps, filter_idcs, target_seed=target_seed)
 
     if args.run:
-        run_pol_m44(args.dir_a, args.dir_b, args.cores, args.nstat, args.dis == "true", args.sync_old_cuts, filter_idps, filter_idcs, skip_existing=args.skip_existing)
+        run_pol_m44(args.dir_a, args.dir_b, args.cores, args.nstat, args.dis == "true", args.sync_old_cuts, filter_idps, filter_idcs, filter_seeds=filter_seeds, skip_existing=args.skip_existing)
 
-    generate_report(args.dir_a, args.dir_b, args.out, args.title, filter_idps, filter_idcs)
+    generate_report(args.dir_a, args.dir_b, args.out, args.title, filter_idps, filter_idcs, filter_seeds=filter_seeds)
 
 
 if __name__ == "__main__":

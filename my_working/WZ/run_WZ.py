@@ -6,7 +6,7 @@ import re
 from glob import glob
 
 def run():
-    n_stat = 15 # number of random points is 2**(n_stat)
+    n_stat = 17 # number of random points is 2**(n_stat)
 
     i_seed = 1 # choose a random seed for MC sampling
 
@@ -23,11 +23,11 @@ def run():
     CALCULATION = "POLAR_NLOQCDEW"
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
-    recompile_proc = 0
+    recompile_proc = 1
 
     # choose an output diretory name:
     postfix=''
-    output_dir='results_'+str(n_stat)+postfix
+    output_dir='results_ifx'+str(n_stat)+postfix
     
     energy = 13000 # collision energy in GeV
 
@@ -51,8 +51,8 @@ def run():
         IDc_range = IDc_range_OffShell
 
     # polarizations:
-    IDh_range = [22,55,52,25,44]
-    #IDh_range = [22]
+#    IDh_range = [22,55,52,25,44]
+    IDh_range = [22]
     if (IDc_range == IDc_range_OffShell):
         IDh_range = [44] # only unpolarized cross section available
 
@@ -63,6 +63,7 @@ def run():
     # more input parameters in the directory cards/
 
     for IDp in IDp_range:
+        IDc_range = [2,8]
         for IDc in IDc_range:
             for IDh in IDh_range:
                 submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scale_R,n_stat,energy)
@@ -157,6 +158,13 @@ def submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scal
     if (not os.path.isfile(process_lib_file) or (recompile_proc == 1)):
         os.chdir(process)
         replace_text("./makefile","./makefile.tmp",Compiler_old,Compiler_new)
+        if ("gfortran" in Compiler_new):
+            with open("./makefile.tmp", "r") as f:
+                mk_txt = f.read()
+            mk_txt = mk_txt.replace("-extend-source", "-ffixed-line-length-none -fallow-argument-mismatch")
+            mk_txt = mk_txt.replace("-warn truncated_source", "").replace("-assume bscc", "-fbackslash")
+            with open("./makefile.tmp", "w") as f:
+                f.write(mk_txt)        
         if (LoopQ=="2"):
             replace_text("./makefile.tmp","./makefile.tmp",LoopInts_old,LoopInts_new)
         os.system("make -f makefile.tmp")
@@ -186,6 +194,8 @@ def submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scal
         data = data.replace("LHAPDF_INPUT", LHAPDF)
         data = data.replace("LoopQ_INPUT", LoopQ)
         data = data.replace(Compiler_old, Compiler_new)
+        if ("gfortran" in Compiler_new):
+            data = data.replace("-extend-source", "-ffixed-line-length-none -fallow-argument-mismatch")        
     with open(output_run+'/makefile', 'w') as file:
         file.write(data)
 # input cards:
