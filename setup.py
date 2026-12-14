@@ -4,7 +4,7 @@ def replace_text(file_in,file_out,old_text,new_text):
     os.system("sed" + " 's|"+old_text+"|"+new_text+"|g'" + " " + file_in + " > " + file_out)
 
 Compiler_old = "FC = ifx"
-Compiler_new = "FC = ifx"
+Compiler_new = "FC = gfortran"
 
 home=os.getcwd()
 

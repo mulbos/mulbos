@@ -6,7 +6,7 @@ import re
 from glob import glob
 
 def run():
-    n_stat = 17 # number of random points is 2**(n_stat)
+    n_stat = 20 # number of random points is 2**(n_stat)
 
     i_seed = 1 # choose a random seed for MC sampling
 
@@ -28,7 +28,7 @@ def run():
     bb_process = 2 # (choose 0 for NO bb, 1 for LO, 2 for NLO)
 
     # re-compile amplitude dir (default: 0 [no re-compile], 1 [force re-compile], 2 [clean-up]):
-    recompile_proc = 0
+    recompile_proc = 1
 
     # choose an output diretory name:
     postfix=''
@@ -55,7 +55,7 @@ def run():
     # more input parameters in the directory cards/
 
 # checking a specific process:
-    IDp_range = [3,6]
+    IDp_range = [3]
 
     i_process = -1
     for IDp in IDp_range:
@@ -117,7 +117,7 @@ LoopQ = "1" # 1 (LoopInts), 2 (LoopInts)
 
 # to replace compiler:
 Compiler_old = "FC = ifx"
-Compiler_new = "FC = ifx"
+Compiler_new = "FC = gfortran"
 
 def fill_IDp_range(CALCULATION,gg_process,aa_process,bb_process):
     IDp_range = [3,4]
