@@ -208,13 +208,13 @@ The source code of \mulbos\ can be downloaded at
 %===================================================================
 
 \subsection{Prerequisites}
-The basic installation requires GNU {\tt make}, the Intel {\sc Fortran} compiler {\tt ifx}. 
+The basic installation requires GNU {\tt make}, the Fortran compiler {\tt gfortran} or {\tt ifx} (an Intel Fortran compiler, its 
+former name is {\tt ifort}). 
 The loop integral library, \loopints, additionally needs a C compiler and has been tested
 with {\tt gcc}.
 \lhapdf\ (version $\ge$ 6.2.3 is recommended) \cite{Buckley:2014ana} should be installed by the user to provide parton distribution functions (PDFs).
 
-The current version of \mulbos\ cannot be compiled with {\tt gfortran} due to a specific implementation 
-of the loop integral library {\tt LoopInts}. The Intel Fortran compiler {\tt ifx} is therefore required. 
+The Intel Fortran compiler {\tt ifx} is significantly faster, hence choosen as the default compiler. 
 It is free of charge and can be easily installed from APT or YUM repositories. 
 An APT installation proceeds via the following commands:
 \begin{verbatim}
@@ -273,7 +273,9 @@ From here, the compilation can be done with one command:
 python3 setup.py
 \end{verbatim}
 This command installs all supporting libraries including {\tt FormCalc\_tools}, {\tt basesv5.1}, \\
-{\tt LoopInts}, {\tt utilities}. Note that the amplitudes are not compiled at this step.
+{\tt LoopInts}, {\tt utilities}. Note that the amplitudes are not compiled at this step. 
+The Fortran compiler {\tt ifx} is used by default. To switch to {\tt gfortran}, change the 
+parameter {\tt Compiler\_Fortran} in {\tt setup.py}.
 
 To perform a calculation for a specific process, say $ZZ$, one first creates a personal working directory 
 named e.g. {\tt my\_working}. This directory can be placed anywhere. A good place is the \mulbos\ home directory.
@@ -302,6 +304,8 @@ This will compile the relevant $ZZ$ amplitude directories,
 process the input parameter file {\tt cards/input.dat.in} and cut parameter file {\tt cards/cuts.dat.in}, 
 launch jobs, and write all results into a new directory named 
 {\tt results\_ZZ}. 
+The Fortran compiler {\tt ifx} is used by default. To switch to {\tt gfortran}, change the 
+parameter {\tt Compiler\_Fortran} in {\tt run\_ZZ.py}. The same Fortran compiler must be used in {\tt setup.py}.
 
 Note that the amplitude directories are compiled only in the case they have not been compiled. 
 You can force recompilation of these directories via the setting {\tt recompile\_proc = 1} in 

@@ -80,6 +80,7 @@ contains
 ! rank5: fixed to 4 at the moment in LoopInts, can go to 5
 
       if (lDiBoson) then
+       rank5_max = 0 ! 5-point functions not needed
        if (lGLUGLU) then
         rank4_max = 4 ! fermion loop
        else ! qq > VV cases

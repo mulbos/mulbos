@@ -26,20 +26,9 @@ STDLIBS = -L$(AM1) -lsquaredme -lsquaredme0 -lsquaredme1 -L$(FCT) -lutil -L$(UT)
 STDLIBS += -L$(LT) -l$(LoopLib)
 
 ifeq ($(FC),ifx)
-FFLAGS = -extend-source
+FFLAGS = -O2 -g -extend-source
 else ifeq ($(FC),gfortran)
-# debugging:
-#1: FFLAGS = -ffixed-line-length-none -g -fcheck=all -Wall -O0 -fcheck=bounds
-#2: ./myprog (run the program)
-#3: Use gdb to locate the crash:
-#3a: gdb ./myprog
-#3b: (gdb) run
-#3c: (gdb) backtrace
-# You’ll see where it crashed and on which line.
-#FFLAGS = -ffixed-line-length-none -g -fcheck=all -Wall -O0 -fcheck=bounds
-#FFLAGS = -ffixed-line-length-none -g -fcheck=all -Wall -O0
-# default:
-FFLAGS = -ffixed-line-length-none
+FFLAGS = -O2 -g -ffixed-line-length-none
 else
 $(error Unknown FC '$(FC)'; use ifx or gfortran)
 endif

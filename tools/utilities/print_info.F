@@ -7,7 +7,7 @@
 	print*, "============================"
 	print*, "Reference information:"
 	print*, "----------------------------"
-	print*, "This_program: MulBos, Duc Ninh Le, et al, arXiv:2612.xxxxx"
+	print*, "This_program: MulBos, Thi Nhung Dao, et al, arXiv:2612.20796"
 	print*, "----------------------------"
 	print*, "Reference for external modules:"
 	print*, "Monte_Carlo_Integrator: BASES, Comput.Phys.Commun. 88 (1995) 309"

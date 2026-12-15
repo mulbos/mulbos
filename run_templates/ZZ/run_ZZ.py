@@ -5,6 +5,9 @@ import shutil
 import re
 from glob import glob
 
+# choose ifx or gfortran (same as in setup.py):
+Compiler_Fortran = "ifx"
+
 def run():
     n_stat = 15 # number of random points is 2**(n_stat)
 
@@ -123,9 +126,13 @@ LoopQ = "1" # 1 (LoopInts), 2 (LoopInts)
 #print("home dir=",home)
 #print("mulbos dir=",home_mulbos)
 
-# to replace compiler:
+if Compiler_Fortran == "gfortran":
+    Compiler_new = "FC = gfortran"
+else:
+    Compiler_new = "FC = ifx"
+
+# default compiler (do not change this):
 Compiler_old = "FC = ifx"
-Compiler_new = "FC = ifx"
 
 def fill_IDp_range(CALCULATION,gg_process,bb_process):
     IDp_range = [8,9]
@@ -210,6 +217,13 @@ def submit(output_dir,recompile_proc,isubmit,IDp,IDc,IDh,i_seed,i_scale_F,i_scal
     if (not os.path.isfile(process_lib_file) or (recompile_proc == 1)):
         os.chdir(process)
         replace_text("./makefile","./makefile.tmp",Compiler_old,Compiler_new)
+        if ("gfortran" in Compiler_new):
+            with open("./makefile.tmp", "r") as f:
+                mk_txt = f.read()
+            mk_txt = mk_txt.replace("-extend-source", "-ffixed-line-length-none")
+            mk_txt = mk_txt.replace("-warn truncated_source", "-Wline-truncation").replace("-assume bscc", "-fbackslash")
+            with open("./makefile.tmp", "w") as f:
+                f.write(mk_txt)        
         if (LoopQ=="2"):
             replace_text("./makefile.tmp","./makefile.tmp",LoopInts_old,LoopInts_new)
         os.system("make -f makefile.tmp")

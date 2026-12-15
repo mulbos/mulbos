@@ -23,7 +23,7 @@ c#define SCALAR_COLL_QUAD
 
 #ifdef QUADPREC
 
-#define QPREC(x) QEXT(x)
+c#define QPREC(x) QEXT(x)
 
 #define YPDefault DefaultQP
 #define YPSetPrec SetPrecQP
@@ -157,7 +157,7 @@ c#define SCALAR_COLL_QUAD
 #define CYPfR fRCQP
 
 #else
-#define QPREC(x) x
+c#define QPREC(x) x
 
 #define YPDefault DefaultDP
 #define YPSetPrec SetPrecDP

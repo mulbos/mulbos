@@ -261,7 +261,7 @@ c      print*,'from CYPFnx',n, x
 ***[two zero masses
 	if( abs(m1) + abs(m2) .le. 0 ) then
 	x(1) = 1
-        fx = fx - CYPLOG(-p/mudim,-1D0) + 1D0/(1 + n) - CYPFnx(n,x(1),1)
+        fx = fx - CYPLOG(-p/mudim,-1D0) + 1D0/(1 + n) - CYPFnx(n,x(1),1D0)
 	fx = fx*(-1)**n/(1+n)
 	return
 	endif
@@ -301,13 +301,13 @@ c      print*,'from CYPFnx',n, x
 
 	 if ( abs(p) .le. 0 ) then
 	  x(1) = 1
-	  fx = fx - CYPLOG(m1/mudim, -1D0) - CYPFnx(n,x(1),1)
+	  fx = fx - CYPLOG(m1/mudim, -1D0) - CYPFnx(n,x(1),1D0)
 	  fx = fx*(-1)**n/(1+n)
 	  return
 	 endif
 
 	  x(1) = 1
-	  fx = fx - CYPLOG(-p/mudim, -1D0) - CYPFnx(n,x(1),1)
+	  fx = fx - CYPLOG(-p/mudim, -1D0) - CYPFnx(n,x(1),1D0)
 	  x(1) = m1/p
 	  ix(1) = -1
 	  if ( DBLE(p) .lt. 0 ) ix(1) = -ix(1)

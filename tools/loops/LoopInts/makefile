@@ -1,5 +1,5 @@
 # This file is adapted from the makefile of LoopTools
-# Last modification: Duc Ninh LE (Aug 2026)
+# Last modification: Duc Ninh LE (Dec 2026)
 
 SRC = .
 PREFIX = x86_64-linux
@@ -11,18 +11,16 @@ UNDERSCORE = 1
 FC = ifx
 ifeq ($(FC),ifx)
 FFLAGS = -O2 -g -extend-source -warn truncated_source -assume bscc -fpe0   $(DEF)QUAD -DU77EXT=1
-#FFLAGS = -pg -extend-source -warn truncated_source -assume bscc -fpe0   $(DEF)QUAD -DU77EXT=1
 FFLAGS_QP = -r16 -DQUADPREC -DDBLE=QEXT -DDIMAG=QIMAG -DDCONJG=QCONJG -DDCMPLX=QCMPLX
 else ifeq ($(FC),gfortran)
-FFLAGS = -O2 -ffixed-line-length-none -fbackslash -fallow-argument-mismatch $(DEF)QUAD -DU77EXT=1
-FFLAGS_QP = -freal-8-real-16 -DQUADPREC -DDIMAG=AIMAG -DDCONJG=CONJG
+FFLAGS = -O2 -g -ffixed-line-length-none -fbackslash -fno-automatic -finit-local-zero $(DEF)QUAD -DU77EXT=1
+FFLAGS_QP = -freal-8-real-16 -DQUADPREC -DDBLE=REAL -DDIMAG=AIMAG -DDCONJG=CONJG
 else
 $(error Unknown FC '$(FC)'; use ifx or gfortran)
 endif
 
 CC = gcc
 CFLAGS = -O2 -g -fomit-frame-pointer -ffast-math -Wall  -m64 -DUNDERSCORE=$(UNDERSCORE)
-#CFLAGS = -pg -Wall  -m64 -DUNDERSCORE=$(UNDERSCORE)
 
 SUFFIX =
 BLD = build$(SUFFIX)

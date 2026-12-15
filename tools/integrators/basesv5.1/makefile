@@ -2,14 +2,9 @@ LIBDIR = .
 FC = ifx
 
 ifeq ($(FC),ifx)
-FFLAGS = -extend-source
+FFLAGS = -O2 -g -extend-source
 else ifeq ($(FC),gfortran)
-# debug segmentation fault:
-#FFLAGS = -ffixed-line-length-none -g -fcheck=all -Wall -O0
-# debug NAN or Infinity:
-#FFLAGS = -ffixed-line-length-none -g -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid
-# default:
-FFLAGS = -ffixed-line-length-none
+FFLAGS = -O2 -g -ffixed-line-length-none
 else
 $(error Unknown FC '$(FC)'; use ifx or gfortran)
 endif

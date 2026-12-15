@@ -2,7 +2,7 @@
  ----------------------------
  This program: 
  MulBos: A Monte Carlo program for polarized multiboson production processes at the LHC, 
- Thi Nhung Dao, Trung Tin Huynh, Duc Ninh Le, Van Cuong Le, arXiv:2612.xxxxx (2026)
+ Thi Nhung Dao, Trung Tin Huynh, Duc Ninh Le, Van Cuong Le, arXiv:2612.20796 (2026)
  ----------------------------
  References for external modules:
  Monte_Carlo_Integrator: BASES, Comput.Phys.Commun. 88 (1995) 309
