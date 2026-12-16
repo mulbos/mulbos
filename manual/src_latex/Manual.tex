@@ -208,13 +208,13 @@ The source code of \mulbos\ can be downloaded at
 %===================================================================
 
 \subsection{Prerequisites}
-The basic installation requires GNU {\tt make}, the Fortran compiler {\tt gfortran} or {\tt ifx} (an Intel Fortran compiler, its 
-former name is {\tt ifort}). 
+The basic installation requires GNU {\tt make}, the Fortran compiler {\tt gfortran} or {\tt ifx} 
+(an Intel Fortran compiler, the successor to the classic compiler {\tt ifort}). 
 The loop integral library, \loopints, additionally needs a C compiler and has been tested
 with {\tt gcc}.
 \lhapdf\ (version $\ge$ 6.2.3 is recommended) \cite{Buckley:2014ana} should be installed by the user to provide parton distribution functions (PDFs).
 
-The Intel Fortran compiler {\tt ifx} is significantly faster, hence choosen as the default compiler. 
+The Intel Fortran compiler {\tt ifx} was found to provide better performance in our tests, hence choosen as the default compiler. 
 It is free of charge and can be easily installed from APT or YUM repositories. 
 An APT installation proceeds via the following commands:
 \begin{verbatim}
@@ -258,9 +258,9 @@ source /opt/intel/oneapi/setvars.sh
 For convenience, one can add this line to {\tt .bashrc} so that the environment variables 
 are automatically loaded when a new terminal is opened.  
 
-For easy compilation, job submission, and result analysis, simple python scripts are provided. 
-To run these scripts, python 3 is additionally required. It is possible to compile all the libraries, launch calculations, and 
-combine results without using python. In that case, similar scripts (using Bash or another language) should be prepared as 
+For easy compilation, job submission, and result analysis, simple Python scripts are provided. 
+To run these scripts, Python 3 is additionally required. It is possible to compile all the libraries, launch calculations, and 
+combine results without using Python. In that case, similar scripts (using Bash or another language) should be prepared as 
 a large number of contributions need to be separately calculated at NLO QCD+EW for every diboson process. 
 Please note that \lhapdf\ also requires {\tt python3} for installation. 
 %===================================================================
@@ -272,7 +272,7 @@ From here, the compilation can be done with one command:
 \begin{verbatim}
 python3 setup.py
 \end{verbatim}
-This command installs all supporting libraries including {\tt FormCalc\_tools}, {\tt basesv5.1}, \\
+This command installs all supporting libraries including {\tt FormCalc\_Tools}, {\tt basesv5.1}, \\
 {\tt LoopInts}, {\tt utilities}. Note that the amplitudes are not compiled at this step. 
 The Fortran compiler {\tt ifx} is used by default. To switch to {\tt gfortran}, change the 
 parameter {\tt Compiler\_Fortran} in {\tt setup.py}.
@@ -296,7 +296,7 @@ This PDF set can be downloaded from the LHAPDF website.
 To change to another PDF set, edit the entry {\tt PDF\_SET} in {\tt cards/input.dat.in}. 
 Note that a PDF set with the photon PDF is needed for NLO EW corrections or for LO processes with photons in the initial state. 
 
-The user then executes the following commands from the {\tt my\_working/ZZ} directory:
+The user then executes the following command from the {\tt my\_working/ZZ} directory:
 \begin{verbatim}
 python3 run_ZZ.py
 \end{verbatim}
@@ -316,7 +316,9 @@ a particular polarization. The user then combines these contributions via the fo
 \begin{verbatim}
 python3 analysis_box/analyze_results.py --dir path/to/results_ZZ/
 \end{verbatim}
-to obtain the final results in {\tt my\_working/ZZ/results\_ZZ\_summary}.
+to obtain the final results in {\tt my\_working/ZZ/results\_ZZ\_summary}. 
+The Python script {\tt analyze\_results.py} was developed with the assistance of the AI tool 
+Gemini. It has been reviewed and validated by the authors.
 
 \subsection{Result directory}
 \label{sec:result_dir}
@@ -393,7 +395,7 @@ Any kinematic distribution can be generated. Event generation is not yet availab
 %===================================================================
 \subsection{Bug reports}
 If you encounter any problems, please inform us via {\tt leducninh@gmail.com} 
-or open an issue in github: \url{https://github.com/mulbos/mulbos/issues}.
+or open an issue on GitHub: \url{https://github.com/mulbos/mulbos/issues}.
 %%%
 \section{Source and directory layout}
 The \mulbos\ source tree contains the following subdirectories:
@@ -412,8 +414,8 @@ Renormalization constants for virtual corrections are here included.
 Routines to read in input files and print out important information are placed here as well.
 \item {\tt FormCalc\_Tools/:} These interface files are needed for the calculation of the \formcalc\ matrix 
 elements in the {\tt processes} directory. They have been adapted from \formcalc-6.0 \cite{Hahn:1998yk, Hahn:2006qw}. 
-In more details, the purpose of these routines are to calculate spinors, polarization vectors for each external-state 
-particle, and some basic functions of these quantities. 
+More specifically, these routines calculate spinors and polarization vectors for external particles, 
+as well as basic functions involving these quantities.
 \item {\tt integrators/:} Containing the Monte-Carlo (MC) integrator {\tt BASES-5.1} \cite{Kawabata:1985yt,Kawabata:1995th}, 
 which is needed for the phase-space integration and kinematic distribution generation. 
 \item {\tt loops/:} Containing the self-developed library \loopints, for the calculation of 
@@ -430,7 +432,7 @@ to obtain multi-gauge boson polarized amplitudes, as described in \cite{Le:2022p
 Importantly, the list of processes, contributions and their IDs are provided in the {\tt processes\_list.py} file 
 located in this folder.
 \item {\tt run\_templates/:} Run templates for all processes.
-\item {\tt analysis\_box/:} Python scripts for combining results and data analysis. 
+\item {\tt analysis\_box/:} A Python script, generated by AI (Gemini), for combining results and data analysis. 
 \item {\tt benchmarks/:} Benchmark results for checking and comparisons.
 \item {\tt manual/:} The Latex source files of this manual.
 \end{itemize} 
@@ -440,12 +442,12 @@ located in this folder.
 The GNU General Public License~(GPL) version~3 is adopted as the license of \mulbos. 
 The source code is fully available to users. 
 They also have the freedom to modify the program, keeping in mind that 
-they must be responsible for the changes they implemented. 
+they must be responsible for the changes they make. 
 Guidelines for redistribution and other details are provided 
 in the {\tt COPYING} file shipped together with the source code. 
 %%%
 \section{Credits}
-\mulbos\ contains codes taken and adapted from other open-source programs.
+\mulbos\ contains codes adapted from other open-source programs.
 The matrix elements are based on automatically
 generated code from {\sc FeynArts+FormCalc}~\cite{Kublbeck:1990xc, 
 Hahn:1998yk, Hahn:2000kx, Hahn:2006qw}. 
@@ -460,7 +462,7 @@ A very slightly modified version of the \bases-5.1 \cite{Kawabata:1985yt,Kawabat
 together with the code. This is needed for Monte-Carlo integration and the generation of kinematic distributions. 
 
 One-loop integrals are calculated by the library \loopints. Here, some codes are 
-taken and adapted from \looptools\ \cite{Hahn:1998yk}. Specifically, they include the cache system (see {\tt cache.c}), 
+adapted from \looptools\ \cite{Hahn:1998yk}. Specifically, they include the cache system (see {\tt cache.c}), 
 Passarino-Veltman reduction for 3-point and 4-point tensor integrals. The routines to solve the system 
 of linear equations needed by this reduction method are also taken from \looptools, see {\tt solve-LU.F}. 
 The core parts of \loopints, including 2-point integrals, 3-point and 4-point scalar integrals have been implemented by us from scratch. 
@@ -578,6 +580,9 @@ Tables~\ref{tab:IDs_proc_cont_ZZ_U},\ref{tab:IDs_proc_cont_ZZ_D},\ref{tab:IDs_pr
 \ref{tab:IDs_proc_cont_ZZ_B} for $ZZ$. 
 \mulbos\ can calculate directly all polarized cross sections specified in \tab{tab:IDs_polars} for each 
 individual contribution.  
+By default, the polarized cross sections are calculated in the center-of-mass frame of the diboson system. 
+The user can switch to the laboratory frame or the partonic center-of-mass frame via the flag {\tt FRAME\_POLAR} 
+in the input card {\tt input.dat.in}.
 %%%
 \begin{table}[th!]
 % \renewcommand{\arraystretch}{1.3}
@@ -598,6 +603,7 @@ IDh  & Name & IDh & Name & IDh & Name & IDh & Name & IDh & Name \\
 is denoted by the letter L or number $2$, transverse polarization T or $5$, unpolarized case U or $4$, 
 transverse left polarization M or $1$, transverse right polarization P or $3$. 
 The first character is for the first gauge boson $V_1$, the second character for $V_2$. 
+The transverse polarization is defined as a coherent sum of the two transverse helicities.
 The interference term, defined as the difference between the unpolarized cross section (UU) and the polarization 
 sum of the TT, TL, LT, and LL, has IDh $=$ $-44$.
 The last IDh denoted as $\lambda_1\lambda_2$ with $\lambda_i = 1,2,3$ is for other possibilities such as $12$, $13$, etc.}
@@ -612,7 +618,7 @@ In order to obtain results at NLO QCD+EW one has to sum over all contributions w
 Note that the special case of IDc = 0 is reserved for the unpolarized off-shell LO contribution. 
 This is not needed for calculating polarized cross sections. It is however useful for crosschecking with other programs.   
 
-Using the provided python script {\tt run\_WZ.py} in {\tt run\_templates}, one calculates all those 17 contributions for a selected set of polarizations as follows:
+Using the provided Python script {\tt run\_WZ.py} in {\tt run\_templates}, one calculates all those 17 contributions for a selected set of polarizations as follows:
 \begin{verbatim}
 CALCULATION = "POLAR_NLOQCDEW"
 IDp_range = [1]
@@ -703,7 +709,7 @@ This is done in two steps. The first step is defining the histogram template, wh
 This is done in {\tt tools/utilities/Hist\_init\_VV.F} (with {\tt VV=WW,WZ,ZZ}). 
 The second step is filling the histogram, which is done in \\
 {\tt tools/utilities/Hist\_fill\_VV.F}. 
-\mulbos\ can generate 2D and 3D histograms. The maximal limit for each type is 200 histograms. 
+\mulbos\ can generate 1D and 2D histograms. The maximal limit for each type is 200 histograms. 
 More information and instructions of how to implement a new cut or a new distribution are provided in \sect{sec:cuts} and \sect{sec:dists}.
 %%%
 \subsection{Practical advice}
@@ -797,7 +803,7 @@ calculated, and then the {\tt weight} is added to the bin.
 
 The current list of implemented histograms is available in {\tt Hist\_init\_VV.F}. This list here (in the order of increasing {\tt ID}) 
 corresponds to the list of filenames {\tt distXXX} in the histogram folder {\tt dist/}, where {\tt XXX} is a number (starting from 401). 
-This name convention is set in {\tt tools/utilities/KinDistSetup.F90}. \mulbos\ can generate 2D and 3D histograms. The maximal limit for each type is 200 histograms. 
+This name convention is set in {\tt tools/utilities/KinDistSetup.F90}. \mulbos\ can generate 1D and 2D histograms. The maximal limit for each type is 200 histograms. 
 %%%
 \section{Guidelines for implementing new dynamical scales}
 \label{sec:scales}
@@ -1093,7 +1099,8 @@ IDp & IDc & Name & Correction Type & Polarized \\
 12 & 0 & {\tt gamgamZZ4lfull-born} & LO & No\\
 \hline
 \end{tabular}
-\caption{\small ID numbers for the gluon-gluon loop induced and photon-photon induced $ZZ$ processes contributing to $pp \to e^+e^-\mu^+\mu^-$.}
+\caption{\small ID numbers for the loop-induced gluon-gluon contribution to $ZZ$ production and 
+the full off-shell photon-photon contribution to $pp \to e^+e^-\mu^+\mu^-$.}
 \label{tab:IDs_proc_cont_ZZ_gg_aa}
 \end{center}
 \end{table}
@@ -1239,7 +1246,7 @@ Details are also provided in \cite{Dao:2024ffg}.
 \subsection{\tt BbargamBbarWW-fin-TW}
 \label{sec:Bbargam-ind-fin-TW}
 This contribution is similar to the one described in \sect{sec:Bbarg-ind-fin-TW}, but originated 
-from the $\bar{b}\gamma$ induced process $\bar{b}\gamma \to W^+ \bar{t} \to W^+W^-b$.
+from the $\bar{b}\gamma$ induced process $\bar{b}\gamma \to W^+ \bar{t} \to W^+W^-\bar{b}$.
 Details are provided in \cite{Dao:2024ffg}.
 \subsection{\tt BgamBWW-fin-TW}
 \label{sec:Bgam-ind-fin-TW}
